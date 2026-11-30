@@ -16,7 +16,7 @@
                 Guruhlarni tinglash
               </h3>
               <p class="text-[11px] font-medium text-slate-400 mt-0.5">
-                Haydovchi a'zo, lekin hudud tinglovchisida yo'q guruhlar
+                Haydovchi tinglovchi emas — tanlangan guruhlar polling bilan tinglanadi
               </p>
             </div>
 
