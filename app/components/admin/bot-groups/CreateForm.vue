@@ -34,7 +34,7 @@
       </p>
 
       <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-relaxed">
-        Har bir hudud uchun slug, bot token, public @username va private invite link.
+        Har bir hudud uchun slug, public @username va private invite link (bot token ixtiyoriy).
         <span v-if="showPrivateSection">Public ixtiyoriy — faqat private ham bo'lishi mumkin.</span>
         <span v-else>Bu token uchun private allaqachon mavjud — faqat public qo'shiladi.</span>
       </p>
@@ -78,24 +78,24 @@
               {{ modelValue.listenerUserId }} (listenGroups o'chiq?)
             </option>
             <option v-for="c in listenerCandidates" :key="c.userId" :value="c.userId">
-              {{ c.listenerDisplayName || c.label }}
+              {{ c.listenerDisplayName }}
             </option>
           </select>
           <p v-if="!listenerCandidates.length" class="px-1 text-[10px] font-semibold text-amber-600">
-            Admin sizga tinglovchi biriktirmagan.
+            Tinglovchi nomi berilgan userbot topilmadi.
           </p>
         </div>
 
         <div class="space-y-1.5">
-          <label class="px-1 text-xs text-slate-600 dark:text-slate-300">Tariflar (bir nechta)</label>
+          <label class="px-1 text-xs text-slate-600 dark:text-slate-300">Buyurtma tariflari</label>
           <p class="px-1 text-[10px] text-slate-400 leading-snug">
-            Admin haydovchiga reply qilib <strong>/tarif</strong> yuborganda faqat shu tariflar ko'rsatiladi.
+            Faqat buyurtma xizmati tariflari. <strong>/tarif</strong> da shu ro'yxat ko'rsatiladi.
           </p>
           <div
             v-if="!tariffs.length"
             class="px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/20 text-[11px] font-semibold text-amber-700 dark:text-amber-300"
           >
-            Tariflar yo'q — avval «Tariflar» bo'limida qo'shing.
+            Buyurtma tariflari yo'q — avval «Tariflar» bo'limida qo'shing.
           </div>
           <ul
             v-else
@@ -123,12 +123,12 @@
         </div>
 
         <div class="space-y-1">
-          <label class="px-1 text-xs text-slate-600 dark:text-slate-300">Bot token (BotFather)</label>
+          <label class="px-1 text-xs text-slate-600 dark:text-slate-300">Bot token (BotFather, ixtiyoriy)</label>
           <input
             :value="modelValue.botToken"
             type="password"
             autocomplete="off"
-            :placeholder="editingHasToken ? 'Yangi token (ixtiyoriy)' : '1234567890:AA...'"
+            :placeholder="editingHasToken ? 'Yangi token (ixtiyoriy)' : '1234567890:AA... (ixtiyoriy)'"
             class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-3 text-[13px] font-mono font-semibold outline-none focus:ring-2 focus:ring-violet-500/30"
             @input="patch('botToken', ($event.target as HTMLInputElement).value)"
           />

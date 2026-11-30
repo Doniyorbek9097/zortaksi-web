@@ -4,14 +4,7 @@
 
 export function isFlutterWebView(): boolean {
   if (!import.meta.client) return false
-  const w = window as Window & {
-    flutter_inappwebview?: unknown
-    FlutterWebView?: unknown
-    flutterBytedanceWebView?: unknown
-  }
-  if (w.flutter_inappwebview != null || w.FlutterWebView != null) return true
-  const ua = navigator.userAgent || ''
-  if (/Flutter/i.test(ua)) return true
+  if (isFlutterHostApp()) return true
   try {
     if (new URLSearchParams(location.search).get('embed') === 'flutter') return true
     if (localStorage.getItem('zt-embed') === 'flutter') return true
@@ -19,6 +12,19 @@ export function isFlutterWebView(): boolean {
     /* */
   }
   return false
+}
+
+/** Flutter APK ichidagi WebView — tabbar mavzu tanlovi faqat shu yerda */
+export function isFlutterHostApp(): boolean {
+  if (!import.meta.client) return false
+  const w = window as Window & {
+    flutter_inappwebview?: unknown
+    FlutterWebView?: unknown
+    flutterBytedanceWebView?: unknown
+  }
+  if (w.flutter_inappwebview != null || w.FlutterWebView != null) return true
+  if (w.flutterBytedanceWebView != null) return true
+  return /Flutter/i.test(navigator.userAgent || '')
 }
 
 /** Faqat haqiqiy PWA (bosh ekran) rejimi — $pwa heuristikasi ishlatilmaydi */

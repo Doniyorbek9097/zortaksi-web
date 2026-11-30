@@ -12,7 +12,7 @@
       :show-listener-select="showListenerSelect"
       :show-private-section="showPrivateSection"
       :token-usage="tokenUsage"
-      :tariffs="tariffStore.tariffs"
+      :tariffs="orderTariffs"
       :saving="store.isSaving"
       @submit="onSubmit"
       @cancel="resetForm"
@@ -71,6 +71,7 @@ import { useTariffStore } from '~/stores/tariff.store'
 import { useAuthStore } from '~/stores/auth.store'
 import { isAdminUser } from '~/utils/userRole'
 import { normalizePublicGroupUsernameInput } from '~/utils/telegramGroupInput'
+import { tariffMatchesListKind } from '~/utils/tariffServices'
 
 definePageMeta({ layout: 'admin' })
 
@@ -80,6 +81,10 @@ const authStore = useAuthStore()
 
 const isMainAdmin = computed(() => isAdminUser(authStore.user))
 const showListenerSelect = computed(() => isMainAdmin.value)
+
+const orderTariffs = computed(() =>
+  tariffStore.tariffs.filter((t) => tariffMatchesListKind(t, 'driver')),
+)
 
 const tokenUsage = ref<{
   publicCount: number
@@ -187,10 +192,6 @@ const onSubmit = async () => {
     if (editingSlug.value) {
       await store.updateRegion(editingSlug.value, payload)
     } else {
-      if (!payload.botToken) {
-        error.value = 'Bot token kiriting'
-        return
-      }
       const hasPublic = !!payload.public.username
       const hasPrivate = !!payload.private.inviteLink
       if (!hasPublic && !hasPrivate) {
@@ -272,7 +273,7 @@ const loadAll = async () => {
   await Promise.all([
     store.fetchGroups(),
     store.fetchListenerCandidates(),
-    tariffStore.fetchTariffs(),
+    tariffStore.fetchTariffs('driver'),
   ])
 }
 

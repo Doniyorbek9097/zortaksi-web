@@ -3,6 +3,12 @@
     class="admin-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
     aria-label="Asosiy navigatsiya"
   >
+    <div
+      v-if="showThemePicker"
+      class="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-4xl px-2 py-1.5 border-b border-slate-100 dark:border-slate-800"
+    >
+      <ProfileThemeToggle :model-value="theme" @update:model-value="setTheme" />
+    </div>
     <div class="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-4xl px-2">
       <!-- Fixed row height — badge/label o'zgarganda tabbar sakramasligi uchun -->
       <ul class="grid h-14 grid-cols-5 items-stretch">
@@ -44,6 +50,7 @@ interface NavItem {
 
 const chatStore = useChatStore()
 const orderStore = useOrderStore()
+const { showThemePicker, theme, setTheme } = useFlutterTabbarTheme()
 
 const formatBadge = (n: number) => (n > 99 ? '99+' : n)
 
@@ -100,5 +107,9 @@ onMounted(() => {
 
 :global(html[data-zt-embed='webview']) .admin-tabbar {
   padding-bottom: 0 !important;
+}
+
+:global(html[data-zt-embed='webview']) .admin-shell {
+  padding-bottom: calc(6.25rem + var(--zt-safe-bottom, 0px)) !important;
 }
 </style>
