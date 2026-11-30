@@ -1,6 +1,6 @@
 import { isFlutterHostApp } from '~/utils/appEmbed'
 
-/** Tabbar ustidagi Tizim / Yorug' / Qorong'u — faqat Flutter ilovada */
+/** Tizim / Yorug' / Qorong'u — faqat Flutter ilovada (profil → Sozlamalar) */
 export function useFlutterTabbarTheme() {
   const { theme, setTheme } = useTheme()
   const showThemePicker = ref(false)
@@ -9,7 +9,18 @@ export function useFlutterTabbarTheme() {
     showThemePicker.value = isFlutterHostApp()
   }
 
+  const themeSubtitle = computed(() => {
+    switch (theme.value) {
+      case 'light':
+        return "Yorug' rejim"
+      case 'dark':
+        return "Qorong'u rejim"
+      default:
+        return 'Tizim rejimiga mos'
+    }
+  })
+
   onMounted(sync)
 
-  return { showThemePicker, theme, setTheme }
+  return { showThemePicker, theme, setTheme, themeSubtitle }
 }

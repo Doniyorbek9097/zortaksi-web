@@ -280,7 +280,7 @@ export const usePostStore = defineStore('post', () => {
           ...(excludeIds.length ? { excludeIds: excludeIds.join(',') } : {}),
           ...(opts.force ? { force: '1' } : {}),
         },
-        timeout: isAdmin.value ? 180_000 : 75_000,
+        timeout: isAdmin.value ? 180_000 : 55_000,
       })
     } catch (e: any) {
       const msg = friendlyErr(e?.response?.data?.message || e?.message || '')
@@ -306,7 +306,7 @@ export const usePostStore = defineStore('post', () => {
       return "Telegram sessiyasi band. Birozdan keyin yangilang."
     }
     if (/network error|timeout|ECONNABORTED|aborted/i.test(raw)) {
-      return 'Internet sekin yoki server javob bermadi. Qayta urining.'
+      return 'Qidiruv uzoq davom etdi. Qisqaroq so\'z yozing yoki birozdan keyin qayta urining.'
     }
     return raw || 'Guruhlar yuklanmadi'
   }
