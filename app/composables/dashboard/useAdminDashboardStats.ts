@@ -33,6 +33,12 @@ export function useAdminDashboardStats(store: Store) {
       { title: "To'lovlar", icon: 'fa-solid fa-receipt', tone: 'amber' as const, to: '/admin/payments' },
       { title: 'Tariflar', icon: 'fa-solid fa-tags', tone: 'violet' as const, to: '/admin/tariffs' },
       { title: 'Bot guruhlari', icon: 'fa-solid fa-bullhorn', tone: 'rose' as const, to: '/admin/bot-groups' },
+      {
+        title: 'Polling tinglovchilar',
+        icon: 'fa-solid fa-rotate',
+        tone: 'sky' as const,
+        to: '/admin/polling-listeners',
+      },
       { title: 'Bloklanganlar', icon: 'fa-solid fa-ban', tone: 'rose' as const, to: '/admin/blocked' },
     ]
     if (isMainAdmin.value) {

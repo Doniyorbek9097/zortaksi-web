@@ -60,6 +60,9 @@
         />
         <div class="min-w-0 flex-1">
           <p class="text-sm font-black text-indigo-600 dark:text-indigo-400 truncate">{{ senderName }}</p>
+          <p v-if="orderNumberLabel" class="text-[11px] font-black text-slate-500 dark:text-slate-400 tabular-nums">
+            № {{ orderNumberLabel }}
+          </p>
           <p class="text-[12px] font-bold text-emerald-500">{{ time }}</p>
         </div>
         <button
@@ -239,6 +242,7 @@ import type { IOrder } from '~/types'
 import OrdersOrderVoicePlayer from '~/components/orders/OrderVoicePlayer.vue'
 import { hidePhoneNumbers, normalizeTelHref, resolveOrderPhone } from '~/utils/phone'
 import { buildGroupViewUrl } from '~/utils/telegramLinks'
+import { formatOrderNumber } from '~/utils/orderNumber'
 
 const ZORTAKSI_BOT_GROUP_ID = 'zortaksi-bot'
 
@@ -335,6 +339,8 @@ const groupViewUrl = computed(() =>
 )
 
 const interestCount = computed(() => Math.max(0, Number(props.order.interestCount || 0)))
+
+const orderNumberLabel = computed(() => formatOrderNumber(props.order.orderNumber))
 
 const hasBotVoice = computed(() => {
   if (props.order.hasVoice) return true

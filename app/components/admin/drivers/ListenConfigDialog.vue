@@ -63,7 +63,7 @@
                     <span class="text-[11px] font-bold text-slate-500">
                       {{ selectedIds.size }} / {{ groups.length }} guruh
                     </span>
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2 justify-end">
                       <button
                         type="button"
                         class="text-[11px] font-black text-sky-600"
@@ -77,6 +77,16 @@
                         @click="clearSelection"
                       >
                         Tozalash
+                      </button>
+                      <button
+                        v-if="selectedIds.size"
+                        type="button"
+                        class="inline-flex items-center gap-1 text-[11px] font-black text-emerald-600 dark:text-emerald-400"
+                        :disabled="!selectedJoinUrls.length"
+                        @click="copySelectedLinks"
+                      >
+                        <font-awesome-icon :icon="copiedLinks ? 'fa-solid fa-check' : 'fa-solid fa-copy'" />
+                        {{ copiedLinks ? 'Nusxalandi' : 'Nusxa olish' }}
                       </button>
                     </div>
                   </div>
@@ -119,10 +129,40 @@
                 >
                   Tinglash faol — {{ savedGroupCount }} ta guruh, hudud: {{ savedRegionTitle || savedRegionSlug }}
                 </p>
+
+                <div
+                  v-if="selectedJoinUrls.length"
+                  class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/50 p-3 space-y-2"
+                >
+                  <p class="text-[10px] font-black text-slate-500 uppercase tracking-wide">
+                    Belgilangan guruh havolalari
+                  </p>
+                  <textarea
+                    :value="selectedJoinUrlsText"
+                    readonly
+                    rows="4"
+                    class="w-full px-2.5 py-2 rounded-lg text-[11px] font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 resize-y min-h-[4.5rem]"
+                  />
+                </div>
+                <p
+                  v-else-if="selectedIds.size && !groupsLoading"
+                  class="text-[10px] text-center text-slate-400"
+                >
+                  Tanlangan guruhlarda ommaviy @username yo'q — havola ko'rinmaydi
+                </p>
               </template>
             </div>
 
             <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+              <button
+                v-if="selectedJoinUrls.length"
+                type="button"
+                class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-black text-white bg-sky-500 hover:bg-sky-600 active:scale-[0.98] transition-all"
+                @click="copySelectedLinks"
+              >
+                <font-awesome-icon :icon="copiedLinks ? 'fa-solid fa-check' : 'fa-solid fa-copy'" />
+                {{ copiedLinks ? 'Nusxalandi' : 'Nusxa olish' }} ({{ selectedJoinUrls.length }})
+              </button>
               <button
                 type="button"
                 class="w-full py-3 rounded-xl text-sm font-black text-white bg-amber-600 hover:bg-amber-700 disabled:opacity-50"
@@ -179,6 +219,18 @@ const savedActive = ref(false)
 const savedRegionSlug = ref('')
 const savedRegionTitle = ref('')
 const savedGroupCount = ref(0)
+const copiedLinks = ref(false)
+let copiedLinksTimer: ReturnType<typeof setTimeout> | null = null
+
+const selectedJoinUrls = computed(() => {
+  const ids = selectedIds.value
+  return groups.value
+    .filter((g) => ids.has(g.id))
+    .map((g) => String(g.joinUrl || '').trim())
+    .filter(Boolean)
+})
+
+const selectedJoinUrlsText = computed(() => selectedJoinUrls.value.join('\n'))
 
 const close = () => emit('update:modelValue', false)
 
@@ -194,6 +246,26 @@ const selectAll = () => {
 }
 const clearSelection = () => {
   selectedIds.value = new Set()
+}
+
+const copySelectedLinks = async () => {
+  const text = selectedJoinUrlsText.value
+  if (!text) return
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    document.body.appendChild(ta)
+    ta.select()
+    document.execCommand('copy')
+    document.body.removeChild(ta)
+  }
+  copiedLinks.value = true
+  if (copiedLinksTimer) clearTimeout(copiedLinksTimer)
+  copiedLinksTimer = setTimeout(() => {
+    copiedLinks.value = false
+  }, 2000)
 }
 
 const loadGroupsForRegion = async () => {
