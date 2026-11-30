@@ -260,8 +260,13 @@ const applyDiscoverHint = (
     return
   }
   if (!rowsLength) {
-    discoverInfo.value = ''
-    localError.value = hint
+    if (isSoftDiscoverHint(hint)) {
+      discoverInfo.value = hint
+      localError.value = ''
+    } else {
+      discoverInfo.value = ''
+      localError.value = hint
+    }
   }
 }
 
