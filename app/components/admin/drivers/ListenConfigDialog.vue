@@ -1,0 +1,289 @@
+<template>
+  <Teleport to="body">
+    <Transition name="cd-fade">
+      <div
+        v-if="modelValue"
+        class="fixed inset-0 z-[9999] flex items-end justify-center md:items-center bg-black/40 dark:bg-black/70 backdrop-blur-sm"
+        @click.self="close"
+      >
+        <Transition name="cd-sheet" appear>
+          <div
+            v-if="modelValue"
+            class="w-full md:max-w-lg max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl"
+          >
+            <div class="p-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <h3 class="text-lg font-black text-slate-900 dark:text-white">
+                Guruhlarni tinglash
+              </h3>
+              <p class="text-[11px] font-medium text-slate-400 mt-0.5">
+                Haydovchi a'zo, lekin hudud tinglovchisida yo'q guruhlar
+              </p>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+              <p v-if="loading" class="text-center text-sm text-slate-400 py-6">
+                <font-awesome-icon icon="fa-solid fa-spinner" class="animate-spin mr-2" />
+                Yuklanmoqda…
+              </p>
+
+              <template v-else>
+                <p v-if="error" class="text-center text-sm text-rose-500">{{ error }}</p>
+
+                <label class="block space-y-1.5">
+                  <span class="text-[11px] font-black text-slate-500 uppercase tracking-wide">
+                    Hudud
+                  </span>
+                  <select
+                    v-model="regionSlug"
+                    class="w-full px-3 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-white"
+                  >
+                    <option value="">— Tanlang —</option>
+                    <option
+                      v-for="r in regions"
+                      :key="r.slug"
+                      :value="r.slug"
+                    >
+                      {{ r.title || r.slug }}
+                    </option>
+                  </select>
+                </label>
+
+                <p
+                  v-if="listenerUserId"
+                  class="text-[10px] font-semibold text-slate-400 text-center"
+                >
+                  Tinglovchi userbot: {{ listenerUserId }}
+                </p>
+
+                <div
+                  v-if="regionSlug"
+                  class="space-y-2"
+                >
+                  <div v-if="groups.length" class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-slate-500">
+                      {{ selectedIds.size }} / {{ groups.length }} guruh
+                    </span>
+                    <div class="flex gap-2">
+                      <button
+                        type="button"
+                        class="text-[11px] font-black text-sky-600"
+                        @click="selectAll"
+                      >
+                        Hammasi
+                      </button>
+                      <button
+                        type="button"
+                        class="text-[11px] font-black text-slate-400"
+                        @click="clearSelection"
+                      >
+                        Tozalash
+                      </button>
+                    </div>
+                  </div>
+
+                  <p v-if="groupsLoading" class="text-center text-sm text-slate-400 py-4">
+                    Guruhlar yuklanmoqda…
+                  </p>
+                  <p
+                    v-else-if="!groups.length"
+                    class="text-center text-sm text-slate-400 py-4"
+                  >
+                    Tinglovchida yo'q guruh topilmadi yoki haydovchi guruhlarga a'zo emas
+                  </p>
+
+                  <div v-else class="space-y-2 max-h-52 overflow-y-auto">
+                    <button
+                      v-for="g in groups"
+                      :key="g.id"
+                      type="button"
+                      class="w-full text-left rounded-xl border p-3 transition-all"
+                      :class="isSelected(g.id)
+                        ? 'border-amber-400/70 bg-amber-50/80 dark:bg-amber-950/30'
+                        : 'border-slate-200 dark:border-slate-700'"
+                      @click="toggle(g.id)"
+                    >
+                      <p class="text-sm font-black text-slate-900 dark:text-white truncate">
+                        {{ g.title }}
+                      </p>
+                      <p v-if="g.username" class="text-[11px] text-slate-400">@{{ g.username }}</p>
+                    </button>
+                  </div>
+                </div>
+                <p v-else class="text-center text-[11px] text-slate-400 py-2">
+                  Avval hududni tanlang
+                </p>
+
+                <p
+                  v-if="savedActive"
+                  class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 text-center"
+                >
+                  Tinglash faol — {{ savedGroupCount }} ta guruh, hudud: {{ savedRegionTitle || savedRegionSlug }}
+                </p>
+              </template>
+            </div>
+
+            <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+              <button
+                type="button"
+                class="w-full py-3 rounded-xl text-sm font-black text-white bg-amber-600 hover:bg-amber-700 disabled:opacity-50"
+                :disabled="saving || !regionSlug || !selectedIds.size"
+                @click="save"
+              >
+                <font-awesome-icon
+                  v-if="saving"
+                  icon="fa-solid fa-spinner"
+                  class="animate-spin mr-2"
+                />
+                Tinglashni boshlash
+              </button>
+              <button
+                type="button"
+                class="w-full py-3 rounded-xl text-sm font-black border border-slate-200 dark:border-slate-700"
+                @click="close"
+              >
+                Bekor
+              </button>
+            </div>
+          </div>
+        </Transition>
+      </div>
+    </Transition>
+  </Teleport>
+</template>
+
+<script setup lang="ts">
+import type { AdminDriverGroupRow } from './GroupsListDialog.vue'
+
+type RegionOpt = { slug: string; title: string }
+
+const props = defineProps<{
+  modelValue: boolean
+  userId: string
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [boolean]
+  saved: []
+}>()
+
+const loading = ref(false)
+const groupsLoading = ref(false)
+const saving = ref(false)
+const error = ref('')
+const regions = ref<RegionOpt[]>([])
+const regionSlug = ref('')
+const groups = ref<AdminDriverGroupRow[]>([])
+const listenerUserId = ref('')
+const selectedIds = ref<Set<string>>(new Set())
+const savedActive = ref(false)
+const savedRegionSlug = ref('')
+const savedRegionTitle = ref('')
+const savedGroupCount = ref(0)
+
+const close = () => emit('update:modelValue', false)
+
+const isSelected = (id: string) => selectedIds.value.has(id)
+const toggle = (id: string) => {
+  const next = new Set(selectedIds.value)
+  if (next.has(id)) next.delete(id)
+  else next.add(id)
+  selectedIds.value = next
+}
+const selectAll = () => {
+  selectedIds.value = new Set(groups.value.map((g) => g.id))
+}
+const clearSelection = () => {
+  selectedIds.value = new Set()
+}
+
+const loadGroupsForRegion = async () => {
+  const slug = regionSlug.value.trim()
+  if (!props.userId || !slug) {
+    groups.value = []
+    listenerUserId.value = ''
+    return
+  }
+  groupsLoading.value = true
+  error.value = ''
+  try {
+    const res = await useApi<{
+      groups: AdminDriverGroupRow[]
+      listenerUserId?: string | null
+    }>(`/drivers/${encodeURIComponent(props.userId)}/listen-config/groups`, {
+      params: { regionSlug: slug },
+    })
+    if (!res.success) throw new Error(res.message || 'Guruhlar yuklanmadi')
+    groups.value = res.data?.groups || []
+    listenerUserId.value = String(res.data?.listenerUserId || '')
+  } catch (e: any) {
+    groups.value = []
+    listenerUserId.value = ''
+    error.value = e?.message || 'Guruhlar yuklanmadi'
+  } finally {
+    groupsLoading.value = false
+  }
+}
+
+const load = async () => {
+  if (!props.userId) return
+  loading.value = true
+  error.value = ''
+  try {
+    const res = await useApi<{
+      regionSlug?: string
+      groupIds?: string[]
+      active?: boolean
+      regionTitle?: string
+      regions?: RegionOpt[]
+    }>(`/drivers/${encodeURIComponent(props.userId)}/listen-config`)
+    if (!res.success) throw new Error(res.message || 'Yuklanmadi')
+    const d = res.data || {}
+    regions.value = d.regions || []
+    regionSlug.value = String(d.regionSlug || '')
+    savedActive.value = !!d.active
+    savedRegionSlug.value = regionSlug.value
+    savedRegionTitle.value = String(d.regionTitle || '')
+    savedGroupCount.value = (d.groupIds || []).length
+    selectedIds.value = new Set((d.groupIds || []).map(String))
+    if (regionSlug.value) await loadGroupsForRegion()
+  } catch (e: any) {
+    error.value = e?.message || 'Xato'
+  } finally {
+    loading.value = false
+  }
+}
+
+const save = async () => {
+  if (!props.userId || !regionSlug.value || !selectedIds.value.size) return
+  saving.value = true
+  error.value = ''
+  try {
+    const res = await useApi(`/drivers/${encodeURIComponent(props.userId)}/listen-config`, {
+      method: 'PATCH',
+      body: {
+        regionSlug: regionSlug.value,
+        groupIds: Array.from(selectedIds.value),
+        startListening: true,
+      },
+    })
+    if (!res.success) throw new Error(res.message || 'Saqlanmadi')
+    emit('saved')
+    close()
+  } catch (e: any) {
+    error.value = e?.message || 'Saqlanmadi'
+  } finally {
+    saving.value = false
+  }
+}
+
+watch(regionSlug, () => {
+  void loadGroupsForRegion()
+})
+
+watch(
+  () => props.modelValue,
+  (open) => {
+    if (open) void load()
+  },
+)
+</script>

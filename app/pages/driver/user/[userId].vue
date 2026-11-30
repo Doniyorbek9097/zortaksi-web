@@ -64,7 +64,7 @@
           <div>
             <h2 class="text-sm font-black text-slate-900 dark:text-white">Tinglovchi nomi</h2>
             <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-0.5">
-              Guruh tinglashni yoqishdan oldin nom kiriting — filtr va bot guruhda shu nom ko'rinadi
+              Ixtiyoriy — buyurtmalar filtrida va bot guruhda ko'rsatish uchun
             </p>
           </div>
           <input
@@ -110,6 +110,14 @@
             >
               <font-awesome-icon icon="fa-solid fa-user-plus" />
               Guruh qo'shish
+            </button>
+            <button
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-black text-white bg-amber-600 hover:bg-amber-700 shadow-lg shadow-amber-500/25 active:scale-[0.98] transition-all"
+              @click="listenConfigOpen = true"
+            >
+              <font-awesome-icon icon="fa-solid fa-headset" />
+              Guruhlarni tinglash
             </button>
             <button
               type="button"
@@ -254,6 +262,13 @@
       :user-id="driver.id"
     />
 
+    <AdminDriversListenConfigDialog
+      v-if="isAdmin && driver"
+      v-model="listenConfigOpen"
+      :user-id="driver.id"
+      @saved="onListenConfigSaved"
+    />
+
     <BaseConfirmDialog
       v-if="isAdmin && driver"
       v-model="deleteOpen"
@@ -302,6 +317,7 @@ const {
   deleting,
   groupsListOpen,
   groupsJoinOpen,
+  listenConfigOpen,
   tariffStore,
   formatMoney,
   goBack,
@@ -319,6 +335,7 @@ const {
   toggleListenGroups,
   confirmDelete,
   onDriverAutoPostStarted,
+  onListenConfigSaved,
 } = useDriverProfilePage()
 
 const buyurtmaTariffsForAdmin = computed(() =>
