@@ -11,6 +11,8 @@ export type DriverSubFilter =
   | 'in-app'
   | 'offline-app'
   | 'listen-groups'
+  | 'polling-listen'
+  | 'not-polling-listen'
   | 'expiring'
   | 'debt'
   | 'premium'
