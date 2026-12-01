@@ -233,8 +233,10 @@ const listFilterSummary = computed(() => {
   const regionTitle = regionSlug
     ? regionTitleBySlug.value[regionSlug] || regionSlug
     : undefined
+  const subFilter =
+    resolveDriverListSubFilterParam(filter.value, store.listSubFilter || undefined) || ''
   return driverListFilterSummary({
-    subFilter: filter.value === 'all' ? store.listSubFilter : '',
+    subFilter,
     tariffName,
     regionTitle,
   })
@@ -358,12 +360,12 @@ const onListFilterApply = (value: {
   tariffSlug: string
   regionSlug: string
 }) => {
-  if (value.subFilter) {
-    store.listFilter = 'all'
-  }
   store.listSubFilter = value.subFilter
   store.listTariffSlug = value.tariffSlug
   store.listRegionSlug = value.regionSlug
+  if (value.subFilter) {
+    store.listFilter = 'all'
+  }
   selected.value = new Set()
   void load()
 }
