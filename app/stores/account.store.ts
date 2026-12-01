@@ -385,6 +385,30 @@ export const useAccountStore = defineStore('account', () => {
     reconnectSocket()
   }
 
+  /** Faol hisob: server logout + ushbu qurilmadan o'chirish */
+  const logoutActiveAccount = async (): Promise<boolean> => {
+    if (!import.meta.client) return false
+    load()
+    const auth = useAuthStore()
+    const target = String(
+      activeUserId.value || readActiveUserId() || auth.user?.userId || ''
+    )
+    if (!target) return false
+
+    try {
+      await useApi('/logout', {
+        method: 'POST',
+        body: { keepListening: true },
+        timeout: AUTH_API_TIMEOUT_MS,
+      })
+    } catch {
+      /* tarmoq xatosi — qurilmadan baribir olib tashlash */
+    }
+
+    await removeAccount(target)
+    return true
+  }
+
   const removeAccount = async (userId: string) => {
     if (!import.meta.client) return
     load()
@@ -453,6 +477,7 @@ export const useAccountStore = defineStore('account', () => {
     verifyPassword,
     switchAccount,
     removeAccount,
+    logoutActiveAccount,
     completeMigration,
   }
 })

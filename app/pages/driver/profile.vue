@@ -157,6 +157,16 @@
           clickable
           @click="navigateTo('/privacy')"
         />
+
+        <ProfileSettingRow
+          v-if="isLoggedIn"
+          icon="fa-solid fa-right-from-bracket"
+          title="Hisobdan chiqish"
+          subtitle="Faol hisob ushbu qurilmadan"
+          color="red"
+          clickable
+          @click="showLogoutConfirm = true"
+        />
       </div>
     </ProfileSectionCard>
 
@@ -177,6 +187,19 @@
       :loading="deletingAccount"
       :close-on-confirm="false"
       @confirm="confirmDeleteAccount"
+    />
+
+    <BaseConfirmDialog
+      v-model="showLogoutConfirm"
+      title="Hisobdan chiqish"
+      description="Faqat ushbu qurilma"
+      message="Faol hisobdan chiqasizmi? Ushbu hisob qurilmadan ham o'chiriladi. Guruh tinglash ishlayveradi."
+      confirm-text="Ha"
+      cancel-text="Bekor"
+      variant="danger"
+      :loading="loggingOut"
+      :close-on-confirm="false"
+      @confirm="confirmLogoutActive"
     />
   </div>
 </template>
@@ -234,6 +257,8 @@ const accName = (acc: ILocalAccount) => {
 const showDeleteAccount = ref(false)
 const accountToDelete = ref<ILocalAccount | null>(null)
 const deletingAccount = ref(false)
+const showLogoutConfirm = ref(false)
+const loggingOut = ref(false)
 
 // --- Settings state ---
 const { soundOn } = useNotifySound()
@@ -291,6 +316,20 @@ const confirmDeleteAccount = async () => {
   showDeleteAccount.value = false
   accountToDelete.value = null
   deletingAccount.value = false
+}
+
+const confirmLogoutActive = async () => {
+  if (loggingOut.value) return
+  loggingOut.value = true
+  switchError.value = ''
+  try {
+    await accountStore.logoutActiveAccount()
+    showLogoutConfirm.value = false
+  } catch {
+    switchError.value = 'Chiqish amalga oshmadi. Qayta urinib ko\'ring.'
+  } finally {
+    loggingOut.value = false
+  }
 }
 
 const onAddAccount = () => {
