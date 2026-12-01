@@ -157,16 +157,21 @@
           clickable
           @click="navigateTo('/privacy')"
         />
+      </div>
 
-        <ProfileSettingRow
-          v-if="isLoggedIn"
-          icon="fa-solid fa-right-from-bracket"
-          title="Hisobdan chiqish"
-          subtitle="Faol hisob ushbu qurilmadan"
-          color="red"
-          clickable
-          @click="showLogoutConfirm = true"
-        />
+      <div
+        v-if="isLoggedIn"
+        class="p-3 border-t border-slate-100 dark:border-slate-800"
+      >
+        <button
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-black text-white bg-rose-500 hover:bg-rose-600 shadow-lg shadow-rose-500/20 active:scale-[0.98] transition-all disabled:opacity-50"
+          :disabled="accountExitLoading"
+          @click="requestLogoutActive"
+        >
+          <font-awesome-icon icon="fa-solid fa-right-from-bracket" />
+          Hisobdan chiqish
+        </button>
       </div>
     </ProfileSectionCard>
 
@@ -177,29 +182,15 @@
     />
 
     <BaseConfirmDialog
-      v-model="showDeleteAccount"
-      title="Hisobni o'chirish"
-      description="Tinglash to'xtatiladi"
-      :message="accountToDelete ? `${accName(accountToDelete)} hisobini o'chirasizmi?` : ''"
-      confirm-text="O'chirish"
-      cancel-text="Bekor"
-      variant="danger"
-      :loading="deletingAccount"
-      :close-on-confirm="false"
-      @confirm="confirmDeleteAccount"
-    />
-
-    <BaseConfirmDialog
-      v-model="showLogoutConfirm"
+      v-model="showAccountExitConfirm"
       title="Hisobdan chiqish"
-      description="Faqat ushbu qurilma"
-      message="Faol hisobdan chiqasizmi? Ushbu hisob qurilmadan ham o'chiriladi. Guruh tinglash ishlayveradi."
+      :message="accountExitTarget ? `${accName(accountExitTarget)} hisobdan chiqasizmi?` : ''"
       confirm-text="Ha"
       cancel-text="Bekor"
       variant="danger"
-      :loading="loggingOut"
+      :loading="accountExitLoading"
       :close-on-confirm="false"
-      @confirm="confirmLogoutActive"
+      @confirm="confirmAccountExit"
     />
   </div>
 </template>
@@ -254,11 +245,9 @@ const accName = (acc: ILocalAccount) => {
   return full || acc.username || `+${acc.phoneNumber}`
 }
 
-const showDeleteAccount = ref(false)
-const accountToDelete = ref<ILocalAccount | null>(null)
-const deletingAccount = ref(false)
-const showLogoutConfirm = ref(false)
-const loggingOut = ref(false)
+const showAccountExitConfirm = ref(false)
+const accountExitTarget = ref<ILocalAccount | null>(null)
+const accountExitLoading = ref(false)
 
 // --- Settings state ---
 const { soundOn } = useNotifySound()
@@ -304,31 +293,65 @@ const onSelectAccount = async (acc: ILocalAccount) => {
   }
 }
 
+const resolveCurrentAccountRow = (): ILocalAccount | null => {
+  const uid = String(authStore.user?.userId || accountStore.activeUserId || '')
+  if (!uid) return null
+  const acc = accountStore.accounts.find((a) => String(a.userId) === uid)
+  if (acc) return acc
+  const u = authStore.user
+  if (!u) return null
+  return {
+    userId: uid,
+    token: '',
+    firstName: u.firstName,
+    lastName: u.lastName,
+    username: u.username,
+    phoneNumber: u.phoneNumber,
+    avatar: u.avatar,
+    role: u.role,
+  } as ILocalAccount
+}
+
+const openAccountExitConfirm = (acc: ILocalAccount) => {
+  accountExitTarget.value = acc
+  showAccountExitConfirm.value = true
+}
+
+const requestLogoutActive = () => {
+  const acc = resolveCurrentAccountRow()
+  if (!acc) return
+  openAccountExitConfirm(acc)
+}
+
 const requestDeleteAccount = (acc: ILocalAccount) => {
-  accountToDelete.value = acc
-  showDeleteAccount.value = true
+  openAccountExitConfirm(acc)
 }
 
-const confirmDeleteAccount = async () => {
-  if (!accountToDelete.value) return
-  deletingAccount.value = true
-  await accountStore.removeAccount(accountToDelete.value.userId)
-  showDeleteAccount.value = false
-  accountToDelete.value = null
-  deletingAccount.value = false
+const isActiveAccountUserId = (userId: string) => {
+  const uid = String(userId)
+  return (
+    uid === String(accountStore.activeUserId || '') ||
+    uid === String(authStore.user?.userId || '')
+  )
 }
 
-const confirmLogoutActive = async () => {
-  if (loggingOut.value) return
-  loggingOut.value = true
+const confirmAccountExit = async () => {
+  if (!accountExitTarget.value || accountExitLoading.value) return
+  const uid = String(accountExitTarget.value.userId)
+  accountExitLoading.value = true
   switchError.value = ''
   try {
-    await accountStore.logoutActiveAccount()
-    showLogoutConfirm.value = false
+    if (isActiveAccountUserId(uid)) {
+      await accountStore.logoutActiveAccount()
+    } else {
+      await accountStore.removeAccount(uid)
+    }
+    showAccountExitConfirm.value = false
+    accountExitTarget.value = null
   } catch {
     switchError.value = 'Chiqish amalga oshmadi. Qayta urinib ko\'ring.'
   } finally {
-    loggingOut.value = false
+    accountExitLoading.value = false
   }
 }
 
