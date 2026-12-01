@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { resolveDriverListSubFilterParam } from '~/utils/driverPollingSubFilter'
 
 export type DriverFilter = 'all' | 'expiring' | 'debt' | 'in-app'
 
@@ -94,7 +95,11 @@ export const useDriverStore = defineStore('driver', () => {
   ) => {
     try {
       if (opts.append) isLoadingMore.value = true
-      else isLoading.value = true
+      else {
+        isLoading.value = true
+        drivers.value = []
+        page.value = 1
+      }
 
       const tabFilter = params.filter || 'all'
       const response = await useApi('/drivers', {
@@ -104,10 +109,7 @@ export const useDriverStore = defineStore('driver', () => {
           limit: params.limit ?? 10,
           search: params.search || undefined,
           filter: tabFilter,
-          subFilter:
-            tabFilter === 'all' && params.subFilter
-              ? params.subFilter
-              : undefined,
+          subFilter: resolveDriverListSubFilterParam(tabFilter, params.subFilter),
           tariffSlug: params.tariffSlug || undefined,
           regionSlug: params.regionSlug || undefined,
         },

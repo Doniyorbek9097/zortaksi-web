@@ -43,7 +43,7 @@
       />
     </div>
 
-    <div v-if="store.isLoading && !list.length" class="space-y-3">
+    <div v-if="store.isLoading" class="space-y-3">
       <div
         v-for="n in 4"
         :key="n"
@@ -164,6 +164,7 @@ import {
   driverListFilterSummary,
 } from '~/utils/driverListFilterLabel'
 import { resolveTariffServices } from '~/utils/tariffServices'
+import { resolveDriverListSubFilterParam } from '~/utils/driverPollingSubFilter'
 
 definePageMeta({ layout: 'admin', keepalive: true })
 
@@ -310,7 +311,7 @@ const LIMIT = 10
 const queryParams = () => ({
   limit: LIMIT,
   filter: filter.value,
-  subFilter: filter.value === 'all' ? store.listSubFilter || undefined : undefined,
+  subFilter: resolveDriverListSubFilterParam(filter.value, store.listSubFilter || undefined),
   tariffSlug: store.listTariffSlug || undefined,
   regionSlug: store.listRegionSlug || undefined,
   search: search.value.trim() || undefined,
@@ -357,6 +358,9 @@ const onListFilterApply = (value: {
   tariffSlug: string
   regionSlug: string
 }) => {
+  if (value.subFilter) {
+    store.listFilter = 'all'
+  }
   store.listSubFilter = value.subFilter
   store.listTariffSlug = value.tariffSlug
   store.listRegionSlug = value.regionSlug
@@ -498,7 +502,12 @@ const confirmBlock = async () => {
 }
 
 onMounted(() => {
-  if (!store.drivers.length) {
+  const needsFreshList =
+    !store.drivers.length ||
+    !!store.listSubFilter ||
+    !!store.listTariffSlug ||
+    !!store.listRegionSlug
+  if (needsFreshList) {
     void load()
   } else {
     nextTick(() => restoreScroll())
