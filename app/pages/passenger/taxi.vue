@@ -268,7 +268,22 @@ function handleBack() {
   }
 }
 
+const config = useRuntimeConfig()
+const route = useRoute()
+
 onMounted(() => {
+  const stayInApp = String(route.query.stay || '').trim() === '1'
+  if (!stayInApp && import.meta.client) {
+    const bot = String(config.public.taxiBotUsername || 'zortaksi_bot')
+      .trim()
+      .replace(/^@/, '')
+    const gid = String(route.query.groupId || '').trim()
+    const start =
+      gid && /^[a-f0-9]{24}$/i.test(gid) ? `taxi_${gid}` : 'taxi'
+    const url = `https://t.me/${bot}?start=${start}`
+    window.location.replace(url)
+    return
+  }
   markTelegramCloseOnBack()
 })
 </script>

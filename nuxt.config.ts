@@ -178,6 +178,8 @@ export default defineNuxtConfig({
         process.env.NUXT_PUBLIC_SOCKET_URL || 'https://api.zortaksi.uz',
       appUrl: process.env.NUXT_PUBLIC_APP_URL || 'http://localhost:3000',
       adminTelegram: process.env.NUXT_PUBLIC_ADMIN_TELEGRAM || 'zortaksi_admin',
+      /** Public «TAXI CHAQIRISH» — bot DM (mini app emas) */
+      taxiBotUsername: process.env.NUXT_PUBLIC_TAXI_BOT_USERNAME || 'zortaksi_bot',
       paymentCard1: process.env.NUXT_PUBLIC_PAYMENT_CARD_1 || '4067070007722601',
       paymentCard2: process.env.NUXT_PUBLIC_PAYMENT_CARD_2 || '9860260115547846',
       paymentCard3: process.env.NUXT_PUBLIC_PAYMENT_CARD_3 || '6262570056159900',

@@ -206,7 +206,8 @@ const buyurtmaTariffs = computed(() =>
 
 const listFilterActive = computed(() =>
   driverListFilterActive({
-    subFilter: store.listSubFilter,
+    subFilter:
+      resolveDriverListSubFilterParam(filter.value, store.listSubFilter || undefined) || '',
     tariffSlug: store.listTariffSlug,
     regionSlug: store.listRegionSlug,
   }),
@@ -355,6 +356,8 @@ const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null
+const skipFilterWatchLoad = ref(false)
+
 const onListFilterApply = (value: {
   subFilter: DriverSubFilter
   tariffSlug: string
@@ -363,14 +366,17 @@ const onListFilterApply = (value: {
   store.listSubFilter = value.subFilter
   store.listTariffSlug = value.tariffSlug
   store.listRegionSlug = value.regionSlug
+  selected.value = new Set()
+  skipFilterWatchLoad.value = true
   if (value.subFilter) {
     store.listFilter = 'all'
   }
-  selected.value = new Set()
+  skipFilterWatchLoad.value = false
   void load()
 }
 
 watch(filter, () => {
+  if (skipFilterWatchLoad.value) return
   selected.value = new Set()
   load()
 })
