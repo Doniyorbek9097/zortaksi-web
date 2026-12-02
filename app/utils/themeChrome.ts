@@ -35,9 +35,20 @@ function telegramMiniAppColorScheme(): ThemeName | null {
   return null
 }
 
+/** Flutter WebView — host ilova rejimi (matchMedia ishlamasa ham) */
+export function readHostPrefersDark(): boolean {
+  if (typeof window === 'undefined') return false
+  const w = window as Window & { __ZT_HOST_DARK__?: boolean }
+  if (w.__ZT_HOST_DARK__ === true) return true
+  const flag = String(document.documentElement.dataset.ztHostDark || '').trim()
+  if (flag === '1') return true
+  return false
+}
+
 /** Qurilma rejimi; Telegram — faqat haqiqiy Mini App ichida */
 export function readDevicePrefersDark(): boolean {
   if (typeof window === 'undefined') return false
+  if (readHostPrefersDark()) return true
   const tgScheme = telegramMiniAppColorScheme()
   if (tgScheme === 'dark') return true
   if (tgScheme === 'light') return false

@@ -60,6 +60,10 @@ export interface DriverRow {
   postDaysLeft?: number
   role?: string
   allowedListenerUserIds?: string[]
+  listenPollingActive?: boolean
+  listenPollingGroupCount?: number
+  listenPollingRegionSlug?: string
+  listenPollingRegionTitle?: string
 }
 
 export const useDriverStore = defineStore('driver', () => {
@@ -166,6 +170,32 @@ export const useDriverStore = defineStore('driver', () => {
       return response
     } catch (error) {
       console.error('SetDriverActive error:', error)
+      throw error
+    } finally {
+      isSaving.value = false
+    }
+  }
+
+  const stopListenPolling = async (userId: string) => {
+    try {
+      isSaving.value = true
+      const response = await useApi(
+        `/drivers/${encodeURIComponent(userId)}/listen-config/stop`,
+        { method: 'PATCH' },
+      )
+      if (response.success) {
+        const idx = drivers.value.findIndex((d) => d.id === userId)
+        if (idx !== -1) {
+          drivers.value[idx] = {
+            ...drivers.value[idx],
+            listenPollingActive: false,
+            listenPollingGroupCount: 0,
+          }
+        }
+      }
+      return response
+    } catch (error) {
+      console.error('StopListenPolling error:', error)
       throw error
     } finally {
       isSaving.value = false
@@ -379,6 +409,7 @@ export const useDriverStore = defineStore('driver', () => {
     fetchDrivers,
     loadMore,
     setActive,
+    stopListenPolling,
     setListenGroups,
     setListenerDisplayName,
     setBalance,

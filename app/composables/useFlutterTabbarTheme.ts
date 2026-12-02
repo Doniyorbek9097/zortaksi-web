@@ -1,6 +1,6 @@
 import { isFlutterHostApp } from '~/utils/appEmbed'
 
-/** Tizim / Yorug' / Qorong'u — faqat Flutter ilovada (pastki tabbar) */
+/** Tizim / Yorug' / Qorong'u — faqat Flutter APK (profil → Sozlamalar) */
 export function useFlutterTabbarTheme() {
   const { theme, setTheme } = useTheme()
   const showThemePicker = ref(false)

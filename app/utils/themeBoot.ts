@@ -3,6 +3,7 @@ import {
   THEME_CHROME,
   htmlColorSchemeCss,
   readDevicePrefersDark,
+  readHostPrefersDark,
   type ThemeName,
   type ThemePreference,
 } from '~/utils/themeChrome'
@@ -26,7 +27,8 @@ export function resolveEffectiveThemeName(
   systemDark?: boolean,
 ): ThemeName {
   const system =
-    systemDark ?? (import.meta.client ? readDevicePrefersDark() : false)
+    systemDark ??
+    (import.meta.client ? readHostPrefersDark() || readDevicePrefersDark() : false)
   if (pref === 'dark') return 'dark'
   if (pref === 'light') return 'light'
   return system ? 'dark' : 'light'

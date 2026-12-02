@@ -245,7 +245,7 @@ const copyText = async (text: string) => {
 }
 
 const isSoftDiscoverHint = (hint: string) =>
-  /Telegram qidiruv uzoq|mahalliy ro'yxat/i.test(hint)
+  /Telegram qidiruv uzoq|mahalliy ro'yxat|scroll/i.test(hint)
 
 const applyDiscoverHint = (
   hint: string | undefined,

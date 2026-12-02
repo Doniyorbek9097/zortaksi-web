@@ -60,8 +60,29 @@
           >
             {{ listenGroups ? 'Tinglovchi' : 'Tinglamaydi' }}
           </span>
+          <span
+            v-if="listenPollingActive"
+            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/15 text-sky-700 dark:text-sky-300"
+          >
+            Polling
+          </span>
           <span class="text-[12px] font-black text-sky-500">
             {{ formattedBalance }} so'm
+          </span>
+        </div>
+        <div
+          v-if="listenPollingActive"
+          class="mt-1.5 flex flex-wrap items-center gap-1.5"
+        >
+          <span
+            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+          >
+            {{ listenPollingGroupCount }} guruh tinglanmoqda
+          </span>
+          <span
+            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-700 dark:text-amber-300 truncate max-w-full"
+          >
+            {{ listenPollingRegionTitle || listenPollingRegionSlug || 'Hudud' }}
           </span>
         </div>
         <p
@@ -123,6 +144,22 @@
         {{ active ? 'Blok' : 'Faollashtir' }}
       </button>
     </div>
+
+    <button
+      v-if="listenPollingActive"
+      type="button"
+      class="mt-2 w-full py-2.5 rounded-xl text-[12px] font-black text-white bg-rose-500 hover:bg-rose-600 active:scale-[0.98] transition-all disabled:opacity-50"
+      :disabled="stoppingPolling"
+      @click="$emit('stop-polling')"
+    >
+      <font-awesome-icon
+        v-if="stoppingPolling"
+        icon="fa-solid fa-spinner"
+        class="animate-spin mr-1"
+      />
+      <font-awesome-icon v-else icon="fa-solid fa-circle-pause" class="mr-1" />
+      Pollingni to'xtatish
+    </button>
   </article>
 </template>
 
@@ -134,6 +171,11 @@ interface Props {
   userId?: string
   active?: boolean
   listenGroups?: boolean
+  listenPollingActive?: boolean
+  listenPollingGroupCount?: number
+  listenPollingRegionTitle?: string
+  listenPollingRegionSlug?: string
+  stoppingPolling?: boolean
   balance?: number
   tariffLine?: string
   registeredAt?: string
@@ -144,6 +186,9 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   active: true,
   listenGroups: false,
+  listenPollingActive: false,
+  listenPollingGroupCount: 0,
+  stoppingPolling: false,
   balance: 0,
   selected: false,
 })
@@ -156,6 +201,7 @@ defineEmits<{
   tariff: []
   block: []
   open: []
+  'stop-polling': []
 }>()
 
 const formattedBalance = computed(() => (props.balance ?? 0).toLocaleString('ru-RU'))

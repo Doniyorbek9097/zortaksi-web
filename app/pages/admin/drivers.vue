@@ -68,6 +68,11 @@
         :user-id="d.id"
         :active="d.active"
         :listen-groups="!!d.listenGroups"
+        :listen-polling-active="!!d.listenPollingActive"
+        :listen-polling-group-count="d.listenPollingGroupCount ?? 0"
+        :listen-polling-region-title="d.listenPollingRegionTitle"
+        :listen-polling-region-slug="d.listenPollingRegionSlug"
+        :stopping-polling="stoppingPollingId === d.id"
         :balance="d.balance"
         :tariff-line="d.tariffLine"
         :registered-at="d.registeredAt"
@@ -79,6 +84,7 @@
         @balance="openBalance(d)"
         @tariff="openTariff(d)"
         @block="onBlock(d)"
+        @stop-polling="onStopPolling(d)"
         @open="openDriver(d.id)"
       />
 
@@ -186,6 +192,7 @@ const search = computed({
 const selected = ref<Set<string>>(new Set())
 const error = ref('')
 const success = ref('')
+const stoppingPollingId = ref('')
 
 const balanceOpen = ref(false)
 const balanceTarget = ref<DriverRow | null>(null)
@@ -486,6 +493,21 @@ const sendMessages = async (text: string) => {
     }
   } catch (e: any) {
     error.value = e?.response?.data?.message || 'Xabar yuborilmadi'
+  }
+}
+
+const onStopPolling = async (d: DriverRow) => {
+  if (!d.listenPollingActive || stoppingPollingId.value) return
+  error.value = ''
+  success.value = ''
+  stoppingPollingId.value = d.id
+  try {
+    await store.stopListenPolling(d.id)
+    success.value = `${d.name} — polling to'xtatildi`
+  } catch (e: any) {
+    error.value = e?.response?.data?.message || e?.message || 'To\'xtatilmadi'
+  } finally {
+    stoppingPollingId.value = ''
   }
 }
 

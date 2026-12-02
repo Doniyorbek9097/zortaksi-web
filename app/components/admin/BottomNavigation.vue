@@ -3,15 +3,9 @@
     class="admin-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
     aria-label="Asosiy navigatsiya"
   >
-    <div
-      v-if="showThemePicker"
-      class="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-4xl px-2 py-1.5 border-b border-slate-100 dark:border-slate-800"
-    >
-      <ProfileThemeToggle :model-value="theme" @update:model-value="setTheme" />
-    </div>
     <div class="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-4xl px-2">
       <!-- Fixed row height — badge/label o'zgarganda tabbar sakramasligi uchun -->
-      <ul class="grid h-14 grid-cols-5 items-stretch">
+      <ul class="grid h-14 grid-cols-6 items-stretch">
         <li v-for="item in items" :key="item.to" class="min-w-0">
           <NuxtLink
             :to="item.to"
@@ -50,7 +44,6 @@ interface NavItem {
 
 const chatStore = useChatStore()
 const orderStore = useOrderStore()
-const { showThemePicker, theme, setTheme } = useFlutterTabbarTheme()
 const formatBadge = (n: number) => (n > 99 ? '99+' : n)
 
 const items = computed<NavItem[]>(() => {
@@ -75,13 +68,21 @@ const items = computed<NavItem[]>(() => {
       icon: 'fa-solid fa-comments',
       badge: chatsBadge > 0 ? chatsBadge : undefined,
     },
-    { to: '/driver/campaigns', label: "E'lonlar", icon: 'fa-solid fa-bullhorn' },
+    {
+      to: '/driver/reals',
+      label: 'Reals',
+      icon: 'fa-solid fa-clapperboard',
+    },
+    { to: '/driver/campaigns', label: "E'lon", icon: 'fa-solid fa-bullhorn' },
     { to: '/driver/profile', label: 'Profil', icon: 'fa-solid fa-user' },
   ]
 })
 
 const route = useRoute()
 const isActive = (to: string) => {
+  if (to === '/driver/reals') {
+    return route.path === '/driver/reals' || route.path.startsWith('/driver/reals/')
+  }
   if (to === '/driver/campaigns') {
     const p = route.path
     return p === to || p.startsWith('/driver/campaigns/') || p === '/driver/post' || p.startsWith('/driver/post/')
@@ -109,6 +110,6 @@ onMounted(() => {
 }
 
 :global(html[data-zt-embed='webview']) .admin-shell {
-  padding-bottom: calc(6.25rem + var(--zt-safe-bottom, 0px)) !important;
+  padding-bottom: calc(3.5rem + var(--zt-safe-bottom, 0px)) !important;
 }
 </style>

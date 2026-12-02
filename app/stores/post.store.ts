@@ -270,6 +270,7 @@ export const usePostStore = defineStore('post', () => {
       .trim()
       .replace(/^@+/, '')
     const excludeIds = (opts.excludeIds || []).filter(Boolean)
+    const discoverTimeout = q.length >= 2 ? 90_000 : 55_000
     let res: any
     try {
       res = await useApi('/groups/ads', {
@@ -281,7 +282,7 @@ export const usePostStore = defineStore('post', () => {
           ...(excludeIds.length ? { excludeIds: excludeIds.join(',') } : {}),
           ...(opts.force ? { force: '1' } : {}),
         },
-        timeout: isAdmin.value ? 180_000 : 55_000,
+        timeout: isAdmin.value ? 180_000 : discoverTimeout,
       })
     } catch (e: any) {
       const msg = friendlyErr(e?.response?.data?.message || e?.message || '')
