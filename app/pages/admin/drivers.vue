@@ -250,17 +250,63 @@ const listFilterSummary = computed(() => {
   })
 })
 
+type PollingListenerSnap = {
+  groupCount: number
+  regionTitle?: string
+  regionSlug?: string
+}
+
+const pollingByUserId = ref(new Map<string, PollingListenerSnap>())
+
+const loadActivePollingListeners = async () => {
+  try {
+    const res = await useApi<{ items: Array<{
+      userId: string
+      groupCount: number
+      regionTitle?: string
+      regionSlug?: string
+    }> }>('/drivers/listen-config/active')
+    if (!res?.success) return
+    const next = new Map<string, PollingListenerSnap>()
+    for (const row of res.data?.items || []) {
+      const uid = String(row.userId || '').trim()
+      if (!uid) continue
+      next.set(uid, {
+        groupCount: Number(row.groupCount) || 0,
+        regionTitle: row.regionTitle,
+        regionSlug: row.regionSlug,
+      })
+    }
+    pollingByUserId.value = next
+  } catch {
+    /* ro'yxat baribir ishlaydi */
+  }
+}
+
 const withTariffLine = (d: DriverRow) => {
-  if (!d.tariffName || !d.expireAt) return { ...d, tariffLine: undefined as string | undefined }
+  const poll = pollingByUserId.value.get(d.id)
+  const merged: DriverRow = poll && !d.listenPollingActive
+    ? {
+        ...d,
+        listenPollingActive: poll.groupCount > 0,
+        listenPollingGroupCount: poll.groupCount,
+        listenPollingRegionTitle: poll.regionTitle,
+        listenPollingRegionSlug: poll.regionSlug,
+      }
+    : { ...d }
+
+  if (!merged.tariffName || !merged.expireAt) {
+    return { ...merged, tariffLine: undefined as string | undefined }
+  }
   const days =
-    d.daysLeft == null
+    merged.daysLeft == null
       ? ''
-      : d.daysLeft < 0
+      : merged.daysLeft < 0
         ? `(muddati o'tgan)`
-        : `(${d.daysLeft} kun)`
+        : `(${merged.daysLeft} kun)`
   return {
-    ...d,
-    tariffLine: `${d.tariffName} · ${d.expireAt} ${days}`.trim(),
+    ...merged,
+    tariffLine: `${merged.tariffName} · ${merged.expireAt} ${days}`.trim(),
   }
 }
 
@@ -330,7 +376,10 @@ const queryParams = () => ({
 const load = async () => {
   error.value = ''
   try {
-    await store.fetchDrivers({ page: 1, ...queryParams() })
+    await Promise.all([
+      store.fetchDrivers({ page: 1, ...queryParams() }),
+      loadActivePollingListeners(),
+    ])
     store.listHydrated = true
   } catch (e: any) {
     error.value = e?.response?.data?.message || 'Haydovchilar yuklanmadi'
@@ -503,6 +552,9 @@ const onStopPolling = async (d: DriverRow) => {
   stoppingPollingId.value = d.id
   try {
     await store.stopListenPolling(d.id)
+    pollingByUserId.value.delete(d.id)
+    const next = new Map(pollingByUserId.value)
+    pollingByUserId.value = next
     success.value = `${d.name} — polling to'xtatildi`
   } catch (e: any) {
     error.value = e?.response?.data?.message || e?.message || 'To\'xtatilmadi'

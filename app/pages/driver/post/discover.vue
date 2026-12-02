@@ -406,7 +406,13 @@ const reload = async (force = false) => {
   try {
     await loadPage(false, force)
   } catch (e: any) {
-    localError.value = e?.message || 'Guruhlar yuklanmadi'
+    const msg = e?.message || 'Guruhlar yuklanmadi'
+    if (/uzoq davom|timeout|ECONNABORTED/i.test(msg) && telegramPendingCursor.value) {
+      discoverInfo.value = 'Qidiruv davom etmoqda — pastga scroll qiling.'
+      localError.value = ''
+    } else {
+      localError.value = msg
+    }
     groups.value = []
   } finally {
     loading.value = false

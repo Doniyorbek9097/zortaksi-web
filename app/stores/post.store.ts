@@ -270,7 +270,7 @@ export const usePostStore = defineStore('post', () => {
       .trim()
       .replace(/^@+/, '')
     const excludeIds = (opts.excludeIds || []).filter(Boolean)
-    const discoverTimeout = q.length >= 2 ? 90_000 : 55_000
+    const discoverTimeout = q.length >= 2 ? 120_000 : 55_000
     let res: any
     try {
       res = await useApi('/groups/ads', {

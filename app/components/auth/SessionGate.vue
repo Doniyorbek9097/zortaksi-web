@@ -70,12 +70,32 @@ const readDomDark = () => {
   return root.classList.contains('dark') || root.dataset.ztTheme === 'dark'
 }
 
+const gateDark = ref(false)
+
+const syncGateDark = () => {
+  if (!import.meta.client) return
+  gateDark.value =
+    readDomDark() ||
+    readHostPrefersDark() ||
+    effectiveTheme.value === 'dark'
+}
+
 const isDark = computed(() => {
-  if (effectiveTheme.value === 'light') return false
+  if (gateDark.value) return true
   if (effectiveTheme.value === 'dark') return true
+  if (effectiveTheme.value === 'light') return false
   if (!import.meta.client) return false
   return readDomDark() || readHostPrefersDark() || readDevicePrefersDark()
 })
+
+if (import.meta.client) {
+  syncGateDark()
+  watch(effectiveTheme, syncGateDark, { immediate: true })
+  onMounted(() => {
+    syncGateDark()
+    requestAnimationFrame(syncGateDark)
+  })
+}
 
 const gateBackground = computed(() => THEME_CHROME[isDark.value ? 'dark' : 'light'])
 
