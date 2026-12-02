@@ -73,32 +73,24 @@
       </div>
     </ProfileSectionCard>
 
-    <!-- Script (Yozuv) -->
-    <ProfileSectionCard title="Yozuv" subtitle="Standart: Lotin">
-      <ProfileScriptToggle v-model="script" />
-    </ProfileSectionCard>
-
     <!-- Settings -->
     <ProfileSectionCard title="Sozlamalar" no-padding>
       <div class="divide-y divide-slate-100 dark:divide-slate-800">
-        <div
-          v-if="showThemePicker"
-          class="px-4 py-3.5 space-y-2.5"
-        >
-          <div class="flex items-center gap-3">
-            <div
-              class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-indigo-500/10 text-indigo-500"
-            >
-              <font-awesome-icon icon="fa-solid fa-circle-half-stroke" />
-            </div>
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-black text-slate-900 dark:text-white">Mavzu</p>
-              <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">
-                {{ themeSubtitle }}
+        <div class="px-4 py-3 space-y-2.5">
+          <div class="grid gap-2.5 sm:grid-cols-2">
+            <div>
+              <p class="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                Yozuv
               </p>
+              <ProfileScriptToggle v-model="script" compact />
+            </div>
+            <div>
+              <p class="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                Mavzu
+              </p>
+              <ProfileThemeToggle :model-value="theme" compact @update:model-value="setTheme" />
             </div>
           </div>
-          <ProfileThemeToggle :model-value="theme" @update:model-value="setTheme" />
         </div>
 
         <!-- Account migration -->
@@ -238,7 +230,7 @@ const goConnect = () => {
 }
 
 const { script } = useAppScript()
-const { showThemePicker, theme, setTheme, themeSubtitle } = useFlutterTabbarTheme()
+const { theme, setTheme } = useTheme()
 const isAdmin = computed(() => isAdminUser(authStore.user))
 const isPanel = computed(() => isPanelUser(authStore.user))
 

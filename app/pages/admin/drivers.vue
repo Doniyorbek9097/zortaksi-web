@@ -144,6 +144,19 @@
     />
 
     <BaseConfirmDialog
+      v-model="stopPollingOpen"
+      title="Pollingni to'xtatish"
+      :message="stopPollingTarget
+        ? `«${stopPollingTarget.name}» uchun guruh polling tinglash to'xtatilsinmi?`
+        : ''"
+      confirm-text="To'xtatish"
+      cancel-text="Bekor"
+      variant="danger"
+      :loading="stoppingPollingId !== ''"
+      @confirm="confirmStopPolling"
+    />
+
+    <BaseConfirmDialog
       v-model="blockOpen"
       :title="blockTarget?.active ? 'Bloklash' : 'Blokdan chiqarish'"
       :message="blockTarget
@@ -193,6 +206,8 @@ const selected = ref<Set<string>>(new Set())
 const error = ref('')
 const success = ref('')
 const stoppingPollingId = ref('')
+const stopPollingOpen = ref(false)
+const stopPollingTarget = ref<DriverRow | null>(null)
 
 const balanceOpen = ref(false)
 const balanceTarget = ref<DriverRow | null>(null)
@@ -545,17 +560,25 @@ const sendMessages = async (text: string) => {
   }
 }
 
-const onStopPolling = async (d: DriverRow) => {
+const onStopPolling = (d: DriverRow) => {
   if (!d.listenPollingActive || stoppingPollingId.value) return
+  stopPollingTarget.value = d
+  stopPollingOpen.value = true
+}
+
+const confirmStopPolling = async () => {
+  const d = stopPollingTarget.value
+  if (!d || stoppingPollingId.value) return
   error.value = ''
   success.value = ''
   stoppingPollingId.value = d.id
   try {
     await store.stopListenPolling(d.id)
     pollingByUserId.value.delete(d.id)
-    const next = new Map(pollingByUserId.value)
-    pollingByUserId.value = next
+    pollingByUserId.value = new Map(pollingByUserId.value)
     success.value = `${d.name} — polling to'xtatildi`
+    stopPollingOpen.value = false
+    stopPollingTarget.value = null
   } catch (e: any) {
     error.value = e?.response?.data?.message || e?.message || 'To\'xtatilmadi'
   } finally {
