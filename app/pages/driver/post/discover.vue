@@ -153,7 +153,7 @@
 </template>
 
 <script setup lang="ts">
-import { usePostStore, type PostGroup } from '~/stores/post.store'
+import { DISCOVER_GROUPS_PAGE_SIZE, usePostStore, type PostGroup } from '~/stores/post.store'
 import { requireServiceAuth } from '~/utils/authSession'
 import { normalizeTelegramChannelId } from '~/utils/telegramLinks'
 
@@ -167,8 +167,11 @@ const groups = ref<PostGroup[]>([])
 const loading = ref(false)
 const loadingMore = ref(false)
 const hasMore = ref(false)
+/** Keyingi Telegram global qidiruv (mahalliy tugagach ishlatiladi) */
+const telegramPendingCursor = ref('')
 const discoverCursor = ref('')
 const discoverPage = ref(1)
+const localHasMore = ref(false)
 const localError = ref('')
 const discoverInfo = ref('')
 const success = ref('')
@@ -289,29 +292,50 @@ const goBack = () => {
   }
 }
 
-const loadPage = async (append: boolean, force = false) => {
+const loadPage = async (
+  append: boolean,
+  force = false,
+  source: 'local' | 'telegram' = 'local',
+) => {
   const q = normalizedQuery.value
   const excludeIds = append ? groups.value.map((g) => g.id) : []
   let pageNum = 1
   let cursor: string | undefined
-  if (append) {
-    if (discoverCursor.value) {
-      cursor = discoverCursor.value
-      pageNum = 1
-    } else {
-      discoverPage.value += 1
-      pageNum = discoverPage.value
-    }
-  } else {
-    discoverPage.value = 1
+
+  if (
+    append &&
+    source === 'local' &&
+    !localHasMore.value &&
+    (telegramPendingCursor.value || discoverCursor.value)
+  ) {
+    discoverCursor.value = discoverCursor.value || telegramPendingCursor.value
+    await loadPage(true, force, 'telegram')
+    return
   }
+
+  if (!append) {
+    discoverPage.value = 1
+    telegramPendingCursor.value = ''
+    discoverCursor.value = ''
+    localHasMore.value = false
+  } else if (source === 'telegram') {
+    cursor = discoverCursor.value || telegramPendingCursor.value || undefined
+    if (!cursor) return
+    discoverCursor.value = cursor
+  } else {
+    discoverPage.value += 1
+    pageNum = discoverPage.value
+  }
+
   const { groups: rows, pagination, discoverHint } = await store.fetchUnjoinedGroups({
     q,
     page: pageNum,
+    limit: DISCOVER_GROUPS_PAGE_SIZE,
     discoverCursor: cursor,
     excludeIds,
     force,
   })
+
   groups.value = append ? [...groups.value, ...rows] : rows
   if (!append) {
     selectedIds.value = new Set()
@@ -324,8 +348,26 @@ const loadPage = async (append: boolean, force = false) => {
     }
     selectedIds.value = kept
   }
-  discoverCursor.value = String(pagination?.discoverCursor || '')
-  hasMore.value = Boolean(pagination?.hasMore)
+
+  const nextTelegramCursor = String(pagination?.discoverCursor || '').trim()
+  const localMoreFlag = Boolean(pagination?.localHasMore)
+  if (source === 'telegram') {
+    discoverCursor.value = nextTelegramCursor
+    hasMore.value = Boolean(pagination?.hasMore)
+    localHasMore.value = false
+  } else {
+    localHasMore.value = localMoreFlag
+    if (nextTelegramCursor) {
+      telegramPendingCursor.value = nextTelegramCursor
+    }
+    hasMore.value = localMoreFlag || !!telegramPendingCursor.value
+    if (append && !rows.length && telegramPendingCursor.value) {
+      discoverCursor.value = telegramPendingCursor.value
+      await loadPage(true, force, 'telegram')
+      return
+    }
+  }
+
   if (append) {
     if (discoverHint && !rows.length) {
       localError.value = discoverHint
@@ -344,8 +386,11 @@ const loadPage = async (append: boolean, force = false) => {
 const reload = async (force = false) => {
   if (!canSearch.value) {
     groups.value = []
+    telegramPendingCursor.value = ''
     discoverCursor.value = ''
+    telegramPendingCursor.value = ''
     hasMore.value = false
+    localHasMore.value = false
     localError.value = ''
     discoverInfo.value = ''
     return
@@ -353,8 +398,10 @@ const reload = async (force = false) => {
   localError.value = ''
   discoverInfo.value = ''
   loading.value = true
+  telegramPendingCursor.value = ''
   discoverCursor.value = ''
   discoverPage.value = 1
+  localHasMore.value = false
   hasMore.value = false
   try {
     await loadPage(false, force)
@@ -405,6 +452,9 @@ watch(searchQuery, () => {
     if (!canSearch.value) {
       groups.value = []
       discoverCursor.value = ''
+      telegramPendingCursor.value = ''
+      discoverPage.value = 1
+      localHasMore.value = false
       hasMore.value = false
       localError.value = ''
       discoverInfo.value = ''
@@ -422,7 +472,7 @@ const bindSentinelObserver = () => {
       (entries) => {
         if (entries[0]?.isIntersecting) void loadMore()
       },
-      { rootMargin: '520px' },
+      { rootMargin: '720px' },
     )
   }
   observer.disconnect()

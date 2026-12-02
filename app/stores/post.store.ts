@@ -33,7 +33,7 @@ export const DEFAULT_POST_INTERVAL_MIN = 10
 /** Guruhlar ro'yxati — bir sahifada */
 export const GROUPS_PAGE_SIZE = LIST_PAGE_SIZE
 /** Yangi guruh izlash — scroll bilan yuklash */
-export const DISCOVER_GROUPS_PAGE_SIZE = 20
+export const DISCOVER_GROUPS_PAGE_SIZE = 10
 
 export type PostCampaign = {
   id: string
@@ -260,6 +260,7 @@ export const usePostStore = defineStore('post', () => {
   const fetchUnjoinedGroups = async (opts: {
     q?: string
     page?: number
+    limit?: number
     force?: boolean
     discoverCursor?: string | null
     excludeIds?: string[]
@@ -274,7 +275,7 @@ export const usePostStore = defineStore('post', () => {
       res = await useApi('/groups/ads', {
         params: {
           page: pageNum,
-          limit: DISCOVER_GROUPS_PAGE_SIZE,
+          limit: opts.limit ?? DISCOVER_GROUPS_PAGE_SIZE,
           ...(q ? { q } : {}),
           ...(opts.discoverCursor ? { discoverCursor: opts.discoverCursor } : {}),
           ...(excludeIds.length ? { excludeIds: excludeIds.join(',') } : {}),
