@@ -63,6 +63,7 @@ import {
 
 const authStore = useAuthStore()
 const { effectiveTheme } = useTheme()
+const themeCookie = useCookie<string | null>('zt-theme', { default: () => 'system' })
 
 const readDomDark = () => {
   if (!import.meta.client) return false
@@ -80,12 +81,21 @@ const syncGateDark = () => {
     effectiveTheme.value === 'dark'
 }
 
+const cookiePrefersDark = computed(() => {
+  const p = String(themeCookie.value || 'system').trim()
+  if (p === 'dark') return true
+  if (p === 'light') return false
+  if (import.meta.client) {
+    return readDomDark() || readHostPrefersDark() || readDevicePrefersDark()
+  }
+  return false
+})
+
 const isDark = computed(() => {
-  if (gateDark.value) return true
   if (effectiveTheme.value === 'dark') return true
   if (effectiveTheme.value === 'light') return false
-  if (!import.meta.client) return false
-  return readDomDark() || readHostPrefersDark() || readDevicePrefersDark()
+  if (gateDark.value) return true
+  return cookiePrefersDark.value
 })
 
 if (import.meta.client) {
