@@ -11,8 +11,10 @@
 
 <script setup lang="ts">
 import { applyBrowserChrome, THEME_CHROME } from '~/composables/useTheme'
+import { isPwaStandalone } from '~/utils/appEmbed'
 
 const { effectiveTheme, initTheme } = useTheme()
+const inPwa = computed(() => import.meta.client && isPwaStandalone())
 const { script } = useAppScript()
 
 const chromeColor = computed(() => THEME_CHROME[effectiveTheme.value])
@@ -21,10 +23,14 @@ useHead({
   htmlAttrs: {
     class: computed(() => (effectiveTheme.value === 'dark' ? 'dark' : '')),
     lang: computed(() => (script.value === 'latin' ? 'uz-Latn' : 'uz-Cyrl')),
-    style: computed(() => `color-scheme: light dark; background-color: ${chromeColor.value}`),
+    style: computed(() =>
+      inPwa.value
+        ? 'color-scheme: light dark'
+        : `color-scheme: light dark; background-color: ${chromeColor.value}`,
+    ),
   },
   bodyAttrs: {
-    style: computed(() => `background-color: ${chromeColor.value}`),
+    style: computed(() => (inPwa.value ? '' : `background-color: ${chromeColor.value}`)),
   },
 })
 

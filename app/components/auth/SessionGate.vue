@@ -2,8 +2,11 @@
   <div
     v-if="!ready"
     class="session-gate fixed inset-0 z-[100] flex items-center justify-center overflow-hidden transition-colors"
-    :class="isDark ? 'text-white' : 'text-slate-900'"
-    :style="{ backgroundColor: gateBackground }"
+    :class="[
+      inPwa ? 'bg-transparent' : '',
+      isDark ? 'text-white' : 'text-slate-900',
+    ]"
+    :style="inPwa ? undefined : { backgroundColor: gateBackground }"
   >
     <div
       class="pointer-events-none absolute inset-0"
@@ -61,9 +64,11 @@ import {
   readThemePreferenceFromCookie,
   resolveEffectiveThemeName,
 } from '~/utils/themeBoot'
+import { isPwaStandalone } from '~/utils/appEmbed'
 import {
   readHostPrefersDark,
   readDevicePrefersDark,
+  pwaIgnoresSystemColorScheme,
 } from '~/utils/themeChrome'
 
 const authStore = useAuthStore()
@@ -77,6 +82,7 @@ const readDomTheme = (): ThemeName | null => {
   return null
 }
 
+const inPwa = computed(() => import.meta.client && isPwaStandalone())
 const gateThemeTick = ref(0)
 
 const resolveGateTheme = (): ThemeName => {
@@ -89,6 +95,7 @@ const resolveGateTheme = (): ThemeName => {
       | 'light'
       | 'dark'
     if (pref === 'dark' || pref === 'light') return pref
+    if (pwaIgnoresSystemColorScheme()) return 'light'
     return resolveEffectiveThemeName(
       pref,
       readHostPrefersDark() || readDevicePrefersDark(),
