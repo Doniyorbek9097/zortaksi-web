@@ -54,58 +54,72 @@
 </template>
 
 <script setup lang="ts">
+import type { ThemeName } from '~/utils/themeChrome'
 import { useAuthStore } from '~/stores/auth.store'
 import { THEME_CHROME } from '~/composables/useTheme'
+import {
+  readThemePreferenceFromCookie,
+  resolveEffectiveThemeName,
+} from '~/utils/themeBoot'
 import {
   readHostPrefersDark,
   readDevicePrefersDark,
 } from '~/utils/themeChrome'
 
 const authStore = useAuthStore()
-const { effectiveTheme } = useTheme()
-const themeCookie = useCookie<string | null>('zt-theme', { default: () => 'system' })
+const { effectiveTheme, theme: themePref } = useTheme()
 
-const readDomDark = () => {
-  if (!import.meta.client) return false
+const readDomTheme = (): ThemeName | null => {
+  if (!import.meta.client) return null
   const root = document.documentElement
-  return root.classList.contains('dark') || root.dataset.ztTheme === 'dark'
+  if (root.classList.contains('dark') || root.dataset.ztTheme === 'dark') return 'dark'
+  if (root.dataset.ztTheme === 'light') return 'light'
+  return null
 }
 
-const gateDark = ref(false)
+const gateThemeTick = ref(0)
 
-const syncGateDark = () => {
-  if (!import.meta.client) return
-  gateDark.value =
-    readDomDark() ||
-    readHostPrefersDark() ||
-    effectiveTheme.value === 'dark'
-}
-
-const cookiePrefersDark = computed(() => {
-  const p = String(themeCookie.value || 'system').trim()
-  if (p === 'dark') return true
-  if (p === 'light') return false
+const resolveGateTheme = (): ThemeName => {
+  void gateThemeTick.value
   if (import.meta.client) {
-    return readDomDark() || readHostPrefersDark() || readDevicePrefersDark()
+    const dom = readDomTheme()
+    if (dom) return dom
+    const pref = String(themePref.value || readThemePreferenceFromCookie() || 'system').trim() as
+      | 'system'
+      | 'light'
+      | 'dark'
+    if (pref === 'dark' || pref === 'light') return pref
+    return resolveEffectiveThemeName(
+      pref,
+      readHostPrefersDark() || readDevicePrefersDark(),
+    )
   }
-  return false
-})
-
-const isDark = computed(() => {
-  if (effectiveTheme.value === 'dark') return true
-  if (effectiveTheme.value === 'light') return false
-  if (gateDark.value) return true
-  return cookiePrefersDark.value
-})
-
-if (import.meta.client) {
-  syncGateDark()
-  watch(effectiveTheme, syncGateDark, { immediate: true })
-  onMounted(() => {
-    syncGateDark()
-    requestAnimationFrame(syncGateDark)
-  })
+  return effectiveTheme.value
 }
+
+const isDark = computed(() => resolveGateTheme() === 'dark')
+
+let gateThemeObserver: MutationObserver | undefined
+
+onMounted(() => {
+  gateThemeTick.value += 1
+  gateThemeObserver = new MutationObserver(() => {
+    gateThemeTick.value += 1
+  })
+  gateThemeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'data-zt-theme', 'data-zt-host-dark'],
+  })
+})
+
+onBeforeUnmount(() => {
+  gateThemeObserver?.disconnect()
+  gateThemeObserver = undefined
+})
+
+watch([themePref, effectiveTheme], () => {
+  gateThemeTick.value += 1
+})
 
 const gateBackground = computed(() => THEME_CHROME[isDark.value ? 'dark' : 'light'])
 
