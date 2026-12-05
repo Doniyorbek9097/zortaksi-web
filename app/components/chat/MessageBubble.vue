@@ -224,6 +224,17 @@
         </span>
       </a>
 
+      <!-- To'lov kartalari (strukturaviy xabar) -->
+      <ChatPaymentCardsBubble
+        v-else-if="paymentCardsPayload"
+        :name="paymentCardsPayload.name"
+        :owner="paymentCardsPayload.owner"
+        :cards="paymentCardsPayload.cards || []"
+        :tariff-name="paymentCardsPayload.tariffName"
+        :amount="paymentCardsPayload.amount"
+        :out="out"
+      />
+
       <!-- Matn (link / telefon bosiladi) -->
       <div
         v-else-if="effectiveTextFormat === 'html' && text"
@@ -337,6 +348,7 @@ import {
 } from '~/utils/chatFileTypeLabel'
 import { supportBubbleInClass, supportBubbleOutClass } from '~/utils/supportChatTheme'
 import { resolveChatTextFormat } from '~/utils/telegramHtml'
+import { parsePaymentCardsMessage } from '~/utils/paymentCardsMessage'
 
 interface Props {
   text?: string
@@ -399,6 +411,11 @@ const props = withDefaults(defineProps<Props>(), {
 const effectiveTextFormat = computed(() =>
   resolveChatTextFormat(props.text || '', props.textFormat),
 )
+
+const paymentCardsPayload = computed(() => {
+  if (props.type && props.type !== 'text') return null
+  return parsePaymentCardsMessage(props.text || '')
+})
 
 const bubbleSurfaceClass = computed(() => {
   if (props.support) {

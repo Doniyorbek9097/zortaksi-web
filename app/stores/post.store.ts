@@ -33,7 +33,7 @@ export const DEFAULT_POST_INTERVAL_MIN = 10
 /** Guruhlar ro'yxati — bir sahifada */
 export const GROUPS_PAGE_SIZE = LIST_PAGE_SIZE
 /** Yangi guruh izlash — scroll bilan yuklash */
-export const DISCOVER_GROUPS_PAGE_SIZE = 10
+export const DISCOVER_GROUPS_PAGE_SIZE = 12
 
 export type PostCampaign = {
   id: string

@@ -3,7 +3,6 @@ import type { IChatMessage } from '~/types'
 /** Eski to'lov karta / so'rov auto-xabarlari — chatda ko'rsatilmaydi */
 export function isLegacyPaymentChatMessage(msg: Pick<IChatMessage, 'text'>): boolean {
   const t = String(msg.text || '')
-  if (t.includes('[[ZT_PAYMENT_CARDS]]')) return true
   if (t.includes('[[ZT_PAYMENT_REQUEST]]')) return true
 
   const lower = t.toLowerCase()

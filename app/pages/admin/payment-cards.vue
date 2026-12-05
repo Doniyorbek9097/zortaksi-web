@@ -54,7 +54,11 @@
 definePageMeta({ layout: 'admin' })
 
 const owner = ref('')
-const cards = ref<{ number: string }[]>([{ number: '' }, { number: '' }])
+const cards = ref<{ number: string }[]>([
+  { number: '' },
+  { number: '' },
+  { number: '' },
+])
 const saving = ref(false)
 const error = ref('')
 const saved = ref(false)
@@ -67,7 +71,7 @@ const load = async () => {
     const list = Array.isArray(res.data?.paymentCards) ? res.data.paymentCards : []
     cards.value = list.length
       ? list.map((c: any) => ({ number: String(c.number || '') }))
-      : [{ number: '' }, { number: '' }]
+      : [{ number: '' }, { number: '' }, { number: '' }]
   } catch { /* */ }
 }
 
