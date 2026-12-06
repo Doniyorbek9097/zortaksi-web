@@ -7,6 +7,7 @@ import { compactQuery } from '~/utils/navigationQuery'
 import { resolveWarmOwnerId } from '~/utils/activeAccount'
 import { requireServiceAuth } from '~/utils/authSession'
 import { contactFromOrder, contactHasAnyCallOption } from '~/utils/contactCall'
+import { useContactCall } from '~/composables/call/useContactCall'
 
 /**
  * Chat / qiziqish / agent amallari.

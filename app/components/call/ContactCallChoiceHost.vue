@@ -10,6 +10,8 @@
 </template>
 
 <script setup lang="ts">
+import { useContactCall } from '~/composables/call/useContactCall'
+
 const {
   choiceOpen,
   choiceHasPhone,

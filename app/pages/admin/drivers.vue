@@ -176,6 +176,7 @@
 <script setup lang="ts">
 import type { DriverRow, DriverFilter, DriverSubFilter } from '~/stores/driver.store'
 import { useDriverStore } from '~/stores/driver.store'
+import { useContactCall } from '~/composables/call/useContactCall'
 import { useTariffStore } from '~/stores/tariff.store'
 import { openSupportChatInstant } from '~/utils/openSupportChat'
 import {
