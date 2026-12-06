@@ -44,6 +44,17 @@ function peerInitial(name: string): string {
   return ch ? ch.toUpperCase() : '?'
 }
 
+function humanizeCallError(msg: string): string {
+  const m = String(msg || '').trim()
+  if (/array was expected/i.test(m)) {
+    return 'Qo‘ng‘iroq parametrlari noto‘g‘ri — qayta urinib ko‘ring'
+  }
+  if (/initialized more than once/i.test(m)) {
+    return 'Qo‘ng‘iroq qayta ishga tushdi — avval tugating, keyin qayta urinib ko‘ring'
+  }
+  return m
+}
+
 function statusForPhase(phase: InAppCallPhase, mediaReady = false): string {
   if (phase === 'connecting') return 'Ulanmoqda'
   if (phase === 'ringing') return 'Jiringlamoqda'
@@ -88,10 +99,15 @@ export function useTelegramInAppCall() {
           : state.value.activeSince
 
     const mediaReady = patch.mediaReady ?? state.value.mediaReady
+    const error =
+      phase === 'failed'
+        ? (patch.error ?? state.value.error)
+        : ''
     state.value = {
       ...state.value,
       ...patch,
       phase,
+      error,
       statusText: statusForPhase(phase, mediaReady),
       activeSince: phase === 'active' ? activeSince : phase === 'connecting' || phase === 'ringing' ? null : state.value.activeSince,
     }
@@ -114,9 +130,15 @@ export function useTelegramInAppCall() {
     const mediaReady =
       payload.mediaReady === true ||
       (phase === 'active' && payload.mediaReady !== false && state.value.mediaReady)
-    if (phase === 'ringing' || phase === 'active' || phase === 'ended' || phase === 'failed') {
+    if (
+      phase === 'connecting' ||
+      phase === 'ringing' ||
+      phase === 'active' ||
+      phase === 'ended' ||
+      phase === 'failed'
+    ) {
       const patch: Partial<InAppCallState> = { mediaReady }
-      if (payload.error) patch.error = String(payload.error)
+      if (payload.error) patch.error = humanizeCallError(String(payload.error))
       setPhase(phase, patch)
     }
     if (phase === 'ended' || phase === 'failed') {
@@ -207,7 +229,7 @@ export function useTelegramInAppCall() {
         ax.response?.data?.message ||
         (e instanceof Error ? e.message : '') ||
         "Qo'ng'iroqni boshlab bo'lmadi"
-      setPhase('failed', { error: msg })
+      setPhase('failed', { error: humanizeCallError(msg) })
       setTimeout(() => close(), 2500)
       return false
     }
