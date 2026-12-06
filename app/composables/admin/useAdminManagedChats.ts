@@ -7,6 +7,22 @@ export type AdminManagedChat = {
   kind: 'group' | 'channel'
 }
 
+export type AdminManagedChatVisibility = 'public' | 'private'
+
+export type CreateAdminManagedChatPayload = {
+  title: string
+  visibility: AdminManagedChatVisibility
+  username?: string
+}
+
+export type UsernameCheckState =
+  | 'idle'
+  | 'checking'
+  | 'available'
+  | 'taken'
+  | 'invalid'
+  | 'error'
+
 export function formatMemberCount(n?: number | null): string {
   const v = Number(n)
   if (!Number.isFinite(v) || v <= 0) return '—'
@@ -41,13 +57,47 @@ export function useAdminManagedChats(kind: 'group' | 'channel') {
     }
   }
 
-  const create = async (title: string) => {
+  const checkUsername = async (
+    username: string,
+  ): Promise<{ ok: boolean; state: UsernameCheckState; normalized?: string }> => {
+    const raw = String(username || '').trim().replace(/^@/, '')
+    if (raw.length < 3) return { ok: false, state: 'idle' }
+
+    try {
+      const res = await useApi('/admin/telegram/username-availability', {
+        method: 'GET',
+        params: { username: raw },
+      })
+      if (!res.success) throw new Error(res.message || 'Tekshirilmadi')
+      const data = res.data as {
+        available?: boolean
+        reason?: string
+        username?: string
+      }
+      if (data.reason === 'invalid') return { ok: false, state: 'invalid' }
+      if (data.available) {
+        return { ok: true, state: 'available', normalized: data.username || raw }
+      }
+      return { ok: false, state: 'taken' }
+    } catch (e: any) {
+      return { ok: false, state: 'error' }
+    }
+  }
+
+  const create = async (payload: CreateAdminManagedChatPayload) => {
     creating.value = true
     error.value = ''
     try {
       const res = await useApi(listPath, {
         method: 'POST',
-        body: { title: title.trim() },
+        body: {
+          title: payload.title.trim(),
+          visibility: payload.visibility,
+          username:
+            payload.visibility === 'public'
+              ? String(payload.username || '').trim().replace(/^@/, '')
+              : undefined,
+        },
       })
       if (!res.success) throw new Error(res.message || 'Yaratilmadi')
       const chat = res.data?.chat as AdminManagedChat | undefined
@@ -70,5 +120,5 @@ export function useAdminManagedChats(kind: 'group' | 'channel') {
     }
   }
 
-  return { chats, loading, creating, error, load, create }
+  return { chats, loading, creating, error, load, create, checkUsername }
 }

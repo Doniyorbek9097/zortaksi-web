@@ -49,6 +49,7 @@
       placeholder="Masalan: Zor Taksi yangiliklari"
       :loading="creating"
       :error="createError"
+      :check-username="checkUsername"
       @submit="onCreate"
     />
   </div>
@@ -62,7 +63,8 @@ import { useAuthStore } from '~/stores/auth.store'
 definePageMeta({ layout: 'admin' })
 
 const authStore = useAuthStore()
-const { chats, loading, creating, error, load, create } = useAdminManagedChats('channel')
+const { chats, loading, creating, error, load, create, checkUsername } =
+  useAdminManagedChats('channel')
 
 const showCreate = ref(false)
 const createError = ref('')
@@ -80,9 +82,9 @@ watch(
   { immediate: true },
 )
 
-const onCreate = async (title: string) => {
+const onCreate = async (payload: import('~/composables/admin/useAdminManagedChats').CreateAdminManagedChatPayload) => {
   createError.value = ''
-  const ok = await create(title)
+  const ok = await create(payload)
   if (ok) showCreate.value = false
   else createError.value = error.value
 }
