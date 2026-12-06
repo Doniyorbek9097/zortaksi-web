@@ -6,15 +6,17 @@
   >
     <Transition name="chat-call-bar">
       <ChatCallBar
-        v-if="callHref && showCallBar"
+        v-if="showCallBar && (callHref || callAsButton)"
         :href="callHref"
+        :as-button="callAsButton"
         :label="callLabel"
+        @call="$emit('call')"
       />
     </Transition>
 
     <form
       class="mx-auto w-full min-w-0 max-w-2xl px-3"
-      :class="callHref
+      :class="(callHref || callAsButton)
         ? (showCallBar ? 'pb-2.5 pt-0' : 'pb-2.5 pt-[5px]')
         : 'py-2.5'"
       autocomplete="off"
@@ -223,6 +225,7 @@ const props = withDefaults(
     slashCommands?: AdminSlashCommandItem[]
     callHref?: string
     callLabel?: string
+    callAsButton?: boolean
     support?: boolean
   }>(),
   {
@@ -231,6 +234,7 @@ const props = withDefaults(
     slashCommands: () => [],
     callHref: '',
     callLabel: "Qo'ng'iroq qiling",
+    callAsButton: false,
     support: false,
   },
 )
@@ -240,6 +244,7 @@ const emit = defineEmits<{
   voice: [blob: Blob, duration: number]
   photo: [file: File]
   attach: []
+  call: []
 }>()
 
 const inputPlaceholder = computed(() => {
@@ -264,7 +269,9 @@ const textInput = ref<{ focus?: () => void; blur?: () => void; flushModel?: () =
 /** Autofill (password/card/address) panelini kamaytirish — fokusdan oldin readonly */
 const draftLocked = ref(true)
 const { keyboardOpen, scheduleMeasure } = useMobileKeyboardOpen()
-const showCallBar = computed(() => Boolean(props.callHref) && !keyboardOpen.value)
+const showCallBar = computed(
+  () => (Boolean(props.callHref) || props.callAsButton) && !keyboardOpen.value,
+)
 const slashMenuOpen = ref(false)
 const slashHighlight = ref(0)
 /** / tugmasi orqali ochilganda klaviatura chiqmasin, barcha komandalar ko'rinsin */

@@ -220,6 +220,7 @@ export function useDriverChatPage() {
     if (!target) return
     promptCall(target, {
       orderId: meta.linkedOrderId.value || undefined,
+      resolve: meta.contactCallResolveHints.value,
       onError: (msg) => {
         openError.value = msg
       },

@@ -470,6 +470,7 @@ const onCall = (d: DriverRow) => {
     phone: d.phone,
   }
   useContactCall().promptCall(target, {
+    resolve: { routeUserId: String(d.id), chatPeerUserId: String(d.id) },
     onError: (msg) => {
       error.value = msg
     },

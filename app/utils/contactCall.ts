@@ -42,6 +42,38 @@ export function contactHasAnyCallOption(target: ContactCallTarget): boolean {
   return contactHasPhone(target) || contactHasTelegram(target)
 }
 
+export type ContactCallResolveHints = {
+  routeUserId?: string
+  orderSenderUserId?: string
+  chatPeerUserId?: string
+}
+
+/** Qo‘ng‘iroq tanlovi uchun eng ishonchli Telegram user id */
+export function resolveCallTargetPeerUserId(
+  target: ContactCallTarget,
+  hints?: ContactCallResolveHints,
+): string {
+  const candidates = [
+    target.peerUserId,
+    hints?.chatPeerUserId,
+    hints?.orderSenderUserId,
+    hints?.routeUserId,
+  ]
+  for (const raw of candidates) {
+    const id = String(raw || '').trim()
+    if (isValidPeerUserId(id)) return id
+  }
+  return ''
+}
+
+export function withResolvedCallTarget(
+  target: ContactCallTarget,
+  hints?: ContactCallResolveHints,
+): ContactCallTarget {
+  const peerUserId = resolveCallTargetPeerUserId(target, hints)
+  return { ...target, peerUserId }
+}
+
 export function openContactPhoneCall(target: ContactCallTarget): boolean {
   const phone = resolveContactPhone(target)
   if (!phone) return false

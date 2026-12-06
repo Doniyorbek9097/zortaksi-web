@@ -19,7 +19,7 @@ import { hasTelegramPeerLink } from '~/stores/chat/actions/connection'
 import { useOrderStore } from '~/stores/order.store'
 import { SUPPORT_OPERATOR_LABEL } from '~/utils/supportChatTheme'
 import type { ContactCallTarget } from '~/utils/contactCall'
-import { contactHasAnyCallOption } from '~/utils/contactCall'
+import { contactHasAnyCallOption, resolveCallTargetPeerUserId } from '~/utils/contactCall'
 import { isValidPeerUserId } from '~/utils/orderChatQuery'
 
 type ChatStore = ReturnType<typeof useChatStore>
@@ -251,18 +251,39 @@ export function useChatPageMeta(opts: {
 
   const contactCallTarget = computed((): ContactCallTarget | null => {
     const peer = activeChatMeta.value?.peer
-    const uid = String(peer?.userId || '').trim()
     const phone = callPhone.value || String(peer?.phone || '').trim() || undefined
-    const hasTg = isValidPeerUserId(uid)
-    if (!hasTg && !phone) return null
+    const routeUserId = String(route.query.userId || route.query.senderId || '').trim()
+    const orderSenderId = String(linkedOrder.value?.sender?.userId || '').trim()
+    const listChat = chatStore.chats.find(
+      (c) => String(c._id) === String(effectiveChatId.value || ''),
+    )
+    const peerUserId = resolveCallTargetPeerUserId(
+      {
+        peerUserId: String(peer?.userId || listChat?.peer?.userId || ''),
+        name: name.value,
+        phone,
+      },
+      {
+        routeUserId,
+        orderSenderUserId: orderSenderId,
+        chatPeerUserId: String(peer?.userId || listChat?.peer?.userId || ''),
+      },
+    )
+    if (!peerUserId && !phone) return null
     return {
-      peerUserId: hasTg ? uid : '',
+      peerUserId,
       name: name.value,
-      avatar: peerAvatar.value,
-      username: peer?.username,
+      avatar: peerAvatar.value || listChat?.peer?.avatar,
+      username: peer?.username || listChat?.peer?.username || linkedOrder.value?.sender?.username,
       phone,
     }
   })
+
+  const contactCallResolveHints = computed(() => ({
+    routeUserId: String(route.query.userId || route.query.senderId || '').trim(),
+    orderSenderUserId: String(linkedOrder.value?.sender?.userId || '').trim(),
+    chatPeerUserId: String(peerUserId.value || '').trim(),
+  }))
 
   const showCallAction = computed(() => {
     if (passengerDriverFound.value) return false
@@ -328,6 +349,7 @@ export function useChatPageMeta(opts: {
     callPhone,
     callTelHref,
     contactCallTarget,
+    contactCallResolveHints,
     showCallAction,
     linkedOrderId,
     quickLinks,

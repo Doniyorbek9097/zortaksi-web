@@ -1,11 +1,11 @@
 <template>
   <OrdersCallChoiceDialog
-    :model-value="choiceOpen"
-    :show-phone="choiceHasPhone"
-    :show-telegram="choiceHasTelegram"
+    :model-value="isOpen"
+    :show-phone="showPhone"
+    :show-telegram="showTelegram"
     @update:model-value="onDialogToggle"
-    @phone="() => onChoicePhone()"
-    @telegram="() => onChoiceTelegram()"
+    @phone="onPhone"
+    @telegram="onTelegram"
   />
 </template>
 
@@ -21,7 +21,14 @@ const {
   closeChoice,
 } = useContactCall()
 
+const isOpen = computed(() => choiceOpen.value)
+const showPhone = computed(() => choiceHasPhone.value)
+const showTelegram = computed(() => choiceHasTelegram.value)
+
 const onDialogToggle = (open: boolean) => {
   if (!open) closeChoice()
 }
+
+const onPhone = () => onChoicePhone()
+const onTelegram = () => onChoiceTelegram()
 </script>

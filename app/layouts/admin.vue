@@ -1,8 +1,8 @@
 <template>
   <AuthSessionGate>
+    <CallContactCallChoiceHost />
     <ClientOnly>
       <CallTelegramInAppCallOverlay />
-      <CallContactCallChoiceHost />
     </ClientOnly>
     <BasePullToRefresh
       :disabled="ptr.disabled"

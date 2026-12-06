@@ -236,7 +236,7 @@ export function useDriverProfilePage() {
     if (!id) return
     const p = profile.value
     const target = {
-      peerUserId: id,
+      peerUserId: String(p?.userId || id).trim(),
       name: displayProfile.value?.name || p?.name || id,
       avatar: displayProfile.value?.photos?.[0] || driver.value?.avatar || p?.photos?.[0],
       username: p?.username,
@@ -244,6 +244,7 @@ export function useDriverProfilePage() {
     }
     if (!contactHasAnyCallOption(target)) return
     useContactCall().promptCall(target, {
+      resolve: { routeUserId: id, chatPeerUserId: id },
       onError: (msg) => {
         driverError.value = msg
       },

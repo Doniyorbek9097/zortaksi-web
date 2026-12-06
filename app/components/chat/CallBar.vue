@@ -1,8 +1,11 @@
 <template>
-  <a
-    :href="href"
+  <component
+    :is="useButton ? 'button' : 'a'"
+    :type="useButton ? 'button' : undefined"
+    :href="useButton ? undefined : href"
     class="chat-call-bar"
     :class="{ 'chat-call-bar--compact': compact }"
+    @click="onActivate"
   >
     <span class="chat-call-bar__icon" aria-hidden="true">
       <font-awesome-icon icon="fa-solid fa-phone-volume" class="text-[15px]" />
@@ -11,21 +14,35 @@
     <span class="chat-call-bar__action" aria-hidden="true">
       <font-awesome-icon icon="fa-solid fa-arrow-right" class="text-[12px]" />
     </span>
-  </a>
+  </component>
 </template>
 
 <script setup lang="ts">
-withDefaults(
+const props = withDefaults(
   defineProps<{
-    href: string
+    href?: string
     label?: string
     compact?: boolean
+    /** true bo‘lsa tel: o‘rniga @call emit */
+    asButton?: boolean
   }>(),
   {
+    href: '',
     label: "Qo'ng'iroq qiling",
     compact: false,
+    asButton: false,
   },
 )
+
+const emit = defineEmits<{ call: [] }>()
+
+const useButton = computed(() => props.asButton || !String(props.href || '').trim())
+
+const onActivate = (e: MouseEvent) => {
+  if (!useButton.value) return
+  e.preventDefault()
+  emit('call')
+}
 </script>
 
 <style scoped>
@@ -41,6 +58,10 @@ withDefaults(
   border: 0;
   border-radius: 0;
   text-decoration: none;
+  cursor: pointer;
+  font: inherit;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
   color: #047857;
   background: linear-gradient(90deg, #ecfdf5 0%, #d1fae5 45%, #ecfdf5 100%);
   background-size: 200% 100%;
