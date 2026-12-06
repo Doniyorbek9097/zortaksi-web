@@ -34,5 +34,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTelegramInAppCall } from '~/composables/call/useTelegramInAppCall'
+
 const { state, hangup } = useTelegramInAppCall()
 </script>

@@ -49,6 +49,11 @@ function phaseLabel(phase: InAppCallPhase, mediaReady: boolean): string {
   }
 }
 
+/** Eski/noto‘g‘ri nom — xatolik oldini olish */
+export function useTelegramAppCall() {
+  return useTelegramInAppCall()
+}
+
 export function useTelegramInAppCall() {
   const state = useState<InAppCallState>('zt:in-app-telegram-call', defaultState)
 

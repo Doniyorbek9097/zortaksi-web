@@ -8,6 +8,7 @@ import { resolveWarmOwnerId } from '~/utils/activeAccount'
 import { requireServiceAuth } from '~/utils/authSession'
 import { orderTelegramCallHint, openOrderPhoneCall } from '~/utils/orderCall'
 import { resolveOrderPhone } from '~/utils/phone'
+import { useTelegramInAppCall } from '~/composables/call/useTelegramInAppCall'
 
 /**
  * Chat / qiziqish / agent amallari.
