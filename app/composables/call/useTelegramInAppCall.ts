@@ -7,6 +7,7 @@ import {
   unlockCallSounds,
   setCallSoundSpeaker,
 } from '~/composables/call/useCallSounds'
+import { useCallAudioBridge } from '~/composables/call/useCallAudioBridge'
 
 export type InAppCallPhase = 'idle' | 'connecting' | 'ringing' | 'active' | 'ended' | 'failed'
 
@@ -43,10 +44,12 @@ function peerInitial(name: string): string {
   return ch ? ch.toUpperCase() : '?'
 }
 
-function statusForPhase(phase: InAppCallPhase): string {
+function statusForPhase(phase: InAppCallPhase, mediaReady = false): string {
   if (phase === 'connecting') return 'Ulanmoqda'
   if (phase === 'ringing') return 'Jiringlamoqda'
-  if (phase === 'active') return ''
+  if (phase === 'active') {
+    return mediaReady ? '' : 'Ulandi — ovoz yo‘q (serverda TELEGRAM_CALL_MEDIA=1)'
+  }
   if (phase === 'ended') return 'Qo‘ng‘iroq tugadi'
   if (phase === 'failed') return 'Qo‘ng‘iroq uzildi'
   return ''
@@ -65,6 +68,16 @@ export function useTelegramAppCall() {
 
 export function useTelegramInAppCall() {
   const state = useState<InAppCallState>('zt:in-app-telegram-call', defaultState)
+  const audioBridge = useCallAudioBridge()
+
+  const syncMediaBridge = () => {
+    const s = state.value
+    if (s.visible && s.phase === 'active' && s.mediaReady) {
+      void audioBridge.start(() => s.speakerOn)
+    } else {
+      audioBridge.stop()
+    }
+  }
 
   const setPhase = (phase: InAppCallPhase, patch: Partial<InAppCallState> = {}) => {
     const activeSince =
@@ -74,26 +87,37 @@ export function useTelegramInAppCall() {
           ? null
           : state.value.activeSince
 
+    const mediaReady = patch.mediaReady ?? state.value.mediaReady
     state.value = {
       ...state.value,
       ...patch,
       phase,
-      statusText: statusForPhase(phase),
+      statusText: statusForPhase(phase, mediaReady),
       activeSince: phase === 'active' ? activeSince : phase === 'connecting' || phase === 'ringing' ? null : state.value.activeSince,
     }
     syncSounds(phase)
+    syncMediaBridge()
   }
 
   const applySocketPayload = (payload: Record<string, unknown>) => {
+    if (payload.type === 'remote-audio') {
+      if (!state.value.visible || !state.value.mediaReady) return
+      audioBridge.playRemoteB64(String(payload.b64 || ''))
+      return
+    }
     if (payload.type !== 'state') return
     const phase = String(payload.phase || '') as InAppCallPhase
     if (!state.value.visible) return
     if (payload.orderId && state.value.orderId && String(payload.orderId) !== state.value.orderId) {
       return
     }
-    const mediaReady = payload.mediaReady === true || state.value.mediaReady
+    const mediaReady =
+      payload.mediaReady === true ||
+      (phase === 'active' && payload.mediaReady !== false && state.value.mediaReady)
     if (phase === 'ringing' || phase === 'active' || phase === 'ended' || phase === 'failed') {
-      setPhase(phase, { mediaReady })
+      const patch: Partial<InAppCallState> = { mediaReady }
+      if (payload.error) patch.error = String(payload.error)
+      setPhase(phase, patch)
     }
     if (phase === 'ended' || phase === 'failed') {
       setTimeout(() => close(), 1800)
@@ -102,6 +126,7 @@ export function useTelegramInAppCall() {
 
   const close = () => {
     stopCallSounds()
+    audioBridge.stop()
     state.value = defaultState()
   }
 
@@ -109,10 +134,12 @@ export function useTelegramInAppCall() {
     const next = !state.value.speakerOn
     state.value = { ...state.value, speakerOn: next }
     setCallSoundSpeaker(next)
+    audioBridge.setSpeakerGain(next)
   }
 
   const hangup = async () => {
     stopCallSounds()
+    audioBridge.stop()
     try {
       await useApi('/users/telegram-call/stop', { method: 'POST' })
     } catch {

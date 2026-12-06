@@ -18,6 +18,9 @@ import {
 import { hasTelegramPeerLink } from '~/stores/chat/actions/connection'
 import { useOrderStore } from '~/stores/order.store'
 import { SUPPORT_OPERATOR_LABEL } from '~/utils/supportChatTheme'
+import type { ContactCallTarget } from '~/utils/contactCall'
+import { contactHasAnyCallOption } from '~/utils/contactCall'
+import { isValidPeerUserId } from '~/utils/orderChatQuery'
 
 type ChatStore = ReturnType<typeof useChatStore>
 
@@ -246,6 +249,28 @@ export function useChatPageMeta(opts: {
 
   const callTelHref = computed(() => (callPhone.value ? normalizeTelHref(callPhone.value) : ''))
 
+  const contactCallTarget = computed((): ContactCallTarget | null => {
+    const peer = activeChatMeta.value?.peer
+    const uid = String(peer?.userId || '').trim()
+    const phone = callPhone.value || String(peer?.phone || '').trim() || undefined
+    const hasTg = isValidPeerUserId(uid)
+    if (!hasTg && !phone) return null
+    return {
+      peerUserId: hasTg ? uid : '',
+      name: name.value,
+      avatar: peerAvatar.value,
+      username: peer?.username,
+      phone,
+    }
+  })
+
+  const showCallAction = computed(() => {
+    if (passengerDriverFound.value) return false
+    if (isSupport.value && !isAdmin.value) return false
+    const target = contactCallTarget.value
+    return target ? contactHasAnyCallOption(target) : false
+  })
+
   const quickLinks = computed(() =>
     resolveQuickLinks(route.query as Record<string, unknown>, chatStore.currentChat),
   )
@@ -302,6 +327,9 @@ export function useChatPageMeta(opts: {
     fallbackOrderText,
     callPhone,
     callTelHref,
+    contactCallTarget,
+    showCallAction,
+    linkedOrderId,
     quickLinks,
     telegramContactUrl,
     hasPeerLink,

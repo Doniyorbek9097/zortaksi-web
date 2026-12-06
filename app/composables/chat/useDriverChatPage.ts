@@ -18,6 +18,7 @@ import { useChatMessageSelection } from './useChatMessageSelection'
 import { useChatScrollPanel } from './useChatScrollPanel'
 import { useChatComposerPanel } from './useChatComposerPanel'
 import { useChatPageLoader } from './useChatPageLoader'
+import { useContactCall } from '~/composables/call/useContactCall'
 /**
  * Haydovchi chat sahifasi — barcha chat composablelarni birlashtiradi.
  */
@@ -212,6 +213,19 @@ export function useDriverChatPage() {
   })
 
   /** Admin — tinglovchi userbot orqali proksi ulanish */
+  const { promptCall } = useContactCall()
+
+  const onPromptCall = () => {
+    const target = meta.contactCallTarget.value
+    if (!target) return
+    promptCall(target, {
+      orderId: meta.linkedOrderId.value || undefined,
+      onError: (msg) => {
+        openError.value = msg
+      },
+    })
+  }
+
   const confirmProxyConnect = async () => {
     if (!isAdmin.value) return
     const id = meta.resolveActiveChatId()
@@ -256,5 +270,6 @@ export function useDriverChatPage() {
     goOrders,
     proxyConnecting,
     confirmProxyConnect,
+    onPromptCall,
   }
 }
