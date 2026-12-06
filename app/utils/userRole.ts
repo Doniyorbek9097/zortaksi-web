@@ -54,6 +54,7 @@ export function resolveSafeNextPath(
   if (!next.startsWith('/') || next.startsWith('//')) return null
   if (next.startsWith('/auth')) return null
   if (next.startsWith('/admin') && !hasPanelShellAccess(user)) return null
+  if ((next === '/guruhlar' || next === '/kanallar') && !hasPanelShellAccess(user)) return null
   return next
 }
 

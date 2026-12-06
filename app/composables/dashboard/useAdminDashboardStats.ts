@@ -32,6 +32,8 @@ export function useAdminDashboardStats(store: Store) {
       { title: 'Haydovchilar', icon: 'fa-solid fa-users', tone: 'green' as const, to: '/admin/drivers' },
       { title: "To'lovlar", icon: 'fa-solid fa-receipt', tone: 'amber' as const, to: '/admin/payments' },
       { title: 'Tariflar', icon: 'fa-solid fa-tags', tone: 'violet' as const, to: '/admin/tariffs' },
+      { title: 'Guruhlar', icon: 'fa-solid fa-users', tone: 'green' as const, to: '/guruhlar' },
+      { title: 'Kanallar', icon: 'fa-solid fa-tower-broadcast', tone: 'blue' as const, to: '/kanallar' },
       { title: 'Bot guruhlari', icon: 'fa-solid fa-bullhorn', tone: 'rose' as const, to: '/admin/bot-groups' },
       {
         title: 'Polling tinglovchilar',

@@ -28,7 +28,10 @@ import {
 } from '~/utils/orderTakeAccess'
 import { isTelegramMiniApp, mightBeTelegramMiniApp } from '~/utils/telegramStartRedirect'
 
-const isAdminPath = (path: string) => path.startsWith('/admin')
+const isAdminPanelExtraPath = (path: string) => path === '/guruhlar' || path === '/kanallar'
+
+const isAdminPath = (path: string) =>
+    path.startsWith('/admin') || isAdminPanelExtraPath(path)
 
 /** Faqat admin panel — majburiy login */
 const isProtectedPath = (path: string) => isAdminPath(path)
