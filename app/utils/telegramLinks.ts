@@ -89,3 +89,74 @@ export function openTelegramExternalUrl(url: string) {
     const opened = window.open(url, '_blank', 'noopener,noreferrer')
     if (!opened) window.location.assign(url)
 }
+
+function cleanTelegramUsername(username?: string | null): string {
+    return String(username || '').replace(/^@/, '').trim()
+}
+
+/** Mijoz profili — Telegram ilovasida ochish (u yerda qo‘ng‘iroq qilish mumkin) */
+export function buildTelegramPeerDeepLink(input: {
+    userId?: string | null
+    username?: string | null
+}): string {
+    const uname = cleanTelegramUsername(input.username)
+    if (uname) return `tg://resolve?domain=${encodeURIComponent(uname)}`
+
+    const uid = String(input.userId || '').trim()
+    if (uid && uid !== '0') return `tg://user?id=${encodeURIComponent(uid)}`
+
+    return ''
+}
+
+export function buildTelegramPeerHttpsUrl(input: {
+    userId?: string | null
+    username?: string | null
+}): string {
+    const uname = cleanTelegramUsername(input.username)
+    if (uname) return `https://t.me/${encodeURIComponent(uname)}`
+    return ''
+}
+
+/**
+ * Telefon raqamsiz holatda — Telegram orqali mijoz bilan bog‘lanish.
+ * Mini App: tg://… (openTelegramLink). Brauzer: https://t.me/username.
+ */
+export function openTelegramPeerForCall(input: {
+    userId?: string | null
+    username?: string | null
+}): boolean {
+    if (!import.meta.client) return false
+
+    const deep = buildTelegramPeerDeepLink(input)
+    const https = buildTelegramPeerHttpsUrl(input)
+    if (!deep && !https) return false
+
+    const webApp = window.Telegram?.WebApp as
+        | { openTelegramLink?: (u: string) => void; openLink?: (u: string) => void }
+        | undefined
+
+    if (deep && webApp?.openTelegramLink) {
+        webApp.openTelegramLink(deep)
+        return true
+    }
+
+    if (https) {
+        if (webApp?.openLink) {
+            webApp.openLink(https)
+            return true
+        }
+        openTelegramExternalUrl(https)
+        return true
+    }
+
+    if (deep) {
+        try {
+            window.location.assign(deep)
+            return true
+        } catch {
+            /* ignore */
+        }
+    }
+
+    return false
+}

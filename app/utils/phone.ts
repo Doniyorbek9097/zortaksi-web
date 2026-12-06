@@ -274,7 +274,7 @@ export function openTelCall(phone: string): boolean {
  * Order uchun qo'ng'iroq raqami:
  * 1) callPhone (server) yoki message.text ichidagi oxirgi telefon
  * 2) sender.phone
- * ikkalasi yo'q → null (tugma ko'rinmaydi)
+ * ikkalasi yo'q → null (Telegram qo‘ng‘iroq yo‘li tekshiriladi)
  */
 export function resolveOrderPhone(order: {
   callPhone?: string | null

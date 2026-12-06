@@ -130,10 +130,7 @@
         </div>
 
         <!-- Xabar / Telefon — band bo'lsa faqat band qilgan yoki admin uchun -->
-        <div
-          v-if="showContactActions"
-          :class="callPhone ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1'"
-        >
+        <div v-if="showContactActions" class="grid grid-cols-2 gap-2">
           <button type="button"
             class="min-h-[46px] min-w-0 inline-flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl text-[12px] font-black whitespace-nowrap overflow-hidden text-sky-600 dark:text-sky-400 bg-sky-500/10 hover:bg-sky-500/15 active:scale-[0.98] transition-all"
             @pointerdown.stop="prefetchMessage"
@@ -149,8 +146,18 @@
             @click.stop="$emit('call')"
           >
             <font-awesome-icon icon="fa-solid fa-phone" class="text-sm shrink-0" />
-            <span class="truncate">Telefon qilish</span>
+            <span class="truncate">{{ callButtonLabel }}</span>
           </a>
+          <button
+            v-else
+            type="button"
+            class="min-h-[46px] min-w-0 inline-flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl text-[12px] font-black whitespace-nowrap overflow-hidden text-[#2AABEE] dark:text-sky-300 bg-sky-500/10 hover:bg-sky-500/15 active:scale-[0.98] transition-all"
+            @pointerdown.stop="prefetchCall"
+            @click.stop="$emit('call')"
+          >
+            <font-awesome-icon icon="fa-brands fa-telegram" class="text-sm shrink-0" />
+            <span class="truncate">{{ callButtonLabel }}</span>
+          </button>
         </div>
 
         <div class="grid grid-cols-1 gap-2">
@@ -246,6 +253,7 @@
 <script setup lang="ts">
 import type { IOrder } from '~/types'
 import OrdersOrderVoicePlayer from '~/components/orders/OrderVoicePlayer.vue'
+import { orderCallButtonLabel } from '~/utils/orderCall'
 import { hidePhoneNumbers, normalizeTelHref, resolveOrderPhone } from '~/utils/phone'
 import { buildGroupViewUrl } from '~/utils/telegramLinks'
 import { formatOrderNumber } from '~/utils/orderNumber'
@@ -297,6 +305,11 @@ const prefetchMessage = () => {
     void preloadRouteComponents('/driver/chat/open')
   }
   emit('message-prefetch')
+}
+
+const prefetchCall = () => {
+  const id = props.order?._id
+  if (id) orderStore.warmOrderPeer(String(id))
 }
 
 const isAdmin = computed(() => props.role === 'admin')
@@ -375,6 +388,7 @@ const orderMessageText = computed(() => {
 
 /** 1) callPhone / xabar (oxirgi telefon) → 2) sender.phone */
 const callPhone = computed(() => resolveOrderPhone(props.order))
+const callButtonLabel = computed(() => orderCallButtonLabel(props.order))
 
 const senderName = computed(() => {
   const s = props.order.sender

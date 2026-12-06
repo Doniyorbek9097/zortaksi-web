@@ -6,6 +6,8 @@ import { orderQuickLinkQuery, buildChatStubFromOrder, buildChatStubFromOrderQuer
 import { compactQuery } from '~/utils/navigationQuery'
 import { resolveWarmOwnerId } from '~/utils/activeAccount'
 import { requireServiceAuth } from '~/utils/authSession'
+import { openOrderCall, orderTelegramCallHint } from '~/utils/orderCall'
+import { resolveOrderPhone } from '~/utils/phone'
 
 /**
  * Chat / qiziqish / agent amallari.
@@ -211,7 +213,28 @@ export function useOrdersChatActions(options: {
   }
 
   const onCall = (order: IOrder) => {
+    if (!requireServiceAuth(route.fullPath)) return
     markOrderInterest(order)
+
+    if (order._id) {
+      void orderStore.warmOrderPeerAsync(String(order._id))
+    }
+
+    if (resolveOrderPhone(order)) {
+      return
+    }
+
+    const hint = orderTelegramCallHint(order)
+    if (hint) {
+      options.showError(hint)
+      return
+    }
+
+    if (!openOrderCall(order)) {
+      options.showError(
+        "Qo'ng'iroqni boshlab bo'lmadi. Keyinroq qayta urinib ko'ring.",
+      )
+    }
   }
 
   const showInterestDialog = ref(false)
