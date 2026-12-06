@@ -1,11 +1,6 @@
 import type { IOrder } from '~/types'
 import { isValidPeerUserId } from '~/utils/orderChatQuery'
 import { openTelCall, resolveOrderPhone } from '~/utils/phone'
-import {
-  buildTelegramPeerDeepLink,
-  buildTelegramPeerHttpsUrl,
-  openTelegramPeerForCall,
-} from '~/utils/telegramLinks'
 
 export type OrderCallKind = 'phone' | 'telegram'
 
@@ -27,36 +22,17 @@ export function orderCallButtonLabel(order: IOrder): string {
   return resolveOrderCallKind(order) === 'telegram' ? "Telegram qo'ng'iroq" : 'Telefon qilish'
 }
 
-/**
- * Qo‘ng‘iroq:
- * — telefon topilsa: tizim qo‘ng‘irovi (tel:)
- * — telefon yo‘q bo‘lsa: Telegram orqali mijoz profili
- */
-export function openOrderCall(order: IOrder): boolean {
+/** Telefon raqami bo‘lsa — tizim qo‘ng‘irovi (tel:) */
+export function openOrderPhoneCall(order: IOrder): boolean {
   const phone = resolveOrderPhone(order)
-  if (phone) return openTelCall(phone)
-
-  return openTelegramPeerForCall({
-    userId: order.sender?.userId,
-    username: order.sender?.username,
-  })
+  if (!phone) return false
+  return openTelCall(phone)
 }
 
 export function orderTelegramCallHint(order: IOrder): string | null {
   if (resolveOrderPhone(order)) return null
   if (!canOrderTelegramCall(order)) {
-    return "Mijoz uchun telefon yoki Telegram profili topilmadi."
-  }
-  const deep = buildTelegramPeerDeepLink({
-    userId: order.sender?.userId,
-    username: order.sender?.username,
-  })
-  const https = buildTelegramPeerHttpsUrl({
-    userId: order.sender?.userId,
-    username: order.sender?.username,
-  })
-  if (!deep && !https) {
-    return "Telegram orqali bog'lanib bo'lmadi. Avval «Xabar yozish» orqali ulanib ko'ring."
+    return "Mijoz uchun Telegram profili topilmadi. Avval «Xabar yozish» orqali urinib ko'ring."
   }
   return null
 }

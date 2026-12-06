@@ -6,7 +6,7 @@ import { orderQuickLinkQuery, buildChatStubFromOrder, buildChatStubFromOrderQuer
 import { compactQuery } from '~/utils/navigationQuery'
 import { resolveWarmOwnerId } from '~/utils/activeAccount'
 import { requireServiceAuth } from '~/utils/authSession'
-import { openOrderCall, orderTelegramCallHint } from '~/utils/orderCall'
+import { orderTelegramCallHint, openOrderPhoneCall } from '~/utils/orderCall'
 import { resolveOrderPhone } from '~/utils/phone'
 
 /**
@@ -221,6 +221,7 @@ export function useOrdersChatActions(options: {
     }
 
     if (resolveOrderPhone(order)) {
+      openOrderPhoneCall(order)
       return
     }
 
@@ -230,11 +231,12 @@ export function useOrdersChatActions(options: {
       return
     }
 
-    if (!openOrderCall(order)) {
-      options.showError(
-        "Qo'ng'iroqni boshlab bo'lmadi. Keyinroq qayta urinib ko'ring.",
-      )
-    }
+    const telegramCall = useTelegramInAppCall()
+    void telegramCall.startFromOrder(order).then((ok) => {
+      if (!ok && telegramCall.state.value.error) {
+        options.showError(telegramCall.state.value.error)
+      }
+    })
   }
 
   const showInterestDialog = ref(false)
