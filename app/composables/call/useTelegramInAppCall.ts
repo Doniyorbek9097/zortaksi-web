@@ -1,6 +1,5 @@
-import type { IOrder } from '~/types'
-import { resolveOrderPhone } from '~/utils/phone'
-import { canOrderTelegramCall } from '~/utils/orderCall'
+import type { ContactCallTarget } from '~/utils/contactCall'
+import { contactHasTelegram } from '~/utils/contactCall'
 import {
   startCallConnectingSound,
   startCallRingingSound,
@@ -38,12 +37,6 @@ const defaultState = (): InAppCallState => ({
   activeSince: null,
   speakerOn: true,
 })
-
-function peerLabel(order: IOrder): string {
-  const s = order.sender
-  const full = [s?.firstName, s?.lastName].filter(Boolean).join(' ').trim()
-  return full || s?.username || 'Mijoz'
-}
 
 function peerInitial(name: string): string {
   const ch = String(name || '?').trim().charAt(0)
@@ -121,7 +114,7 @@ export function useTelegramInAppCall() {
   const hangup = async () => {
     stopCallSounds()
     try {
-      await useApi('/orders/telegram-call/stop', { method: 'POST' })
+      await useApi('/users/telegram-call/stop', { method: 'POST' })
     } catch {
       /* */
     }
@@ -131,15 +124,17 @@ export function useTelegramInAppCall() {
     close()
   }
 
-  const startFromOrder = async (order: IOrder): Promise<boolean> => {
-    if (!order._id) return false
-    if (resolveOrderPhone(order)) return false
-    if (!canOrderTelegramCall(order)) return false
+  const startFromPeer = async (
+    target: ContactCallTarget,
+    opts?: { orderId?: string },
+  ): Promise<boolean> => {
+    if (!contactHasTelegram(target)) return false
 
     unlockCallSounds()
 
-    const orderId = String(order._id)
-    const name = peerLabel(order)
+    const peerId = String(target.peerUserId).trim()
+    const orderId = String(opts?.orderId || '').trim()
+    const name = String(target.name || 'Mijoz').trim() || 'Mijoz'
     state.value = {
       ...defaultState(),
       visible: true,
@@ -147,7 +142,7 @@ export function useTelegramInAppCall() {
       statusText: statusForPhase('connecting'),
       orderId,
       peerName: name,
-      peerAvatar: String(order.sender?.avatar || ''),
+      peerAvatar: String(target.avatar || ''),
       peerInitial: peerInitial(name),
       speakerOn: true,
     }
@@ -155,11 +150,23 @@ export function useTelegramInAppCall() {
 
     try {
       await ensureMicAccess()
+      const apiPath = orderId
+        ? `/orders/${encodeURIComponent(orderId)}/telegram-call`
+        : `/users/${encodeURIComponent(peerId)}/telegram-call`
+
       const res = await useApi<{
         success?: boolean
         message?: string
         data?: { status?: string; mediaReady?: boolean }
-      }>(`/orders/${orderId}/telegram-call`, { method: 'POST' })
+      }>(apiPath, {
+        method: 'POST',
+        body: orderId
+          ? undefined
+          : {
+              username: target.username,
+              phone: target.phone,
+            },
+      })
 
       if (!res?.success) {
         throw new Error(res?.message || 'Qo‘ng‘iroqni boshlab bo‘lmadi')
@@ -181,7 +188,7 @@ export function useTelegramInAppCall() {
 
   return {
     state,
-    startFromOrder,
+    startFromPeer,
     applySocketPayload,
     hangup,
     close,

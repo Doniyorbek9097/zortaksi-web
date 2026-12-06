@@ -76,7 +76,6 @@
               <button
                 type="button"
                 class="flex items-center justify-center gap-2 py-3 rounded-2xl bg-gradient-to-br from-emerald-500 to-green-600 text-white shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all disabled:opacity-40 disabled:shadow-none"
-                :disabled="!telHref"
                 @click="$emit('call')"
               >
                 <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">

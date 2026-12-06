@@ -6,13 +6,7 @@ import { orderQuickLinkQuery, buildChatStubFromOrder, buildChatStubFromOrderQuer
 import { compactQuery } from '~/utils/navigationQuery'
 import { resolveWarmOwnerId } from '~/utils/activeAccount'
 import { requireServiceAuth } from '~/utils/authSession'
-import {
-  canOrderTelegramCall,
-  orderTelegramCallHint,
-  openOrderPhoneCall,
-} from '~/utils/orderCall'
-import { resolveOrderPhone } from '~/utils/phone'
-import { useTelegramInAppCall } from '~/composables/call/useTelegramInAppCall'
+import { contactFromOrder, contactHasAnyCallOption } from '~/utils/contactCall'
 
 /**
  * Chat / qiziqish / agent amallari.
@@ -217,45 +211,7 @@ export function useOrdersChatActions(options: {
     return goOpenChat(query, order)
   }
 
-  const showCallChoiceDialog = ref(false)
-  const callChoiceOrder = ref<IOrder | null>(null)
-
-  const callChoiceHasPhone = computed(() => !!resolveOrderPhone(callChoiceOrder.value || ({} as IOrder)))
-  const callChoiceHasTelegram = computed(() =>
-    callChoiceOrder.value ? canOrderTelegramCall(callChoiceOrder.value) : false,
-  )
-
-  const runTelegramCall = (order: IOrder) => {
-    const hint = orderTelegramCallHint(order)
-    if (hint) {
-      options.showError(hint)
-      return
-    }
-    const telegramCall = useTelegramInAppCall()
-    void telegramCall.startFromOrder(order).then((ok) => {
-      if (!ok && telegramCall.state.value.error) {
-        options.showError(telegramCall.state.value.error)
-      }
-    })
-  }
-
-  const onCallChoicePhone = () => {
-    const order = callChoiceOrder.value
-    showCallChoiceDialog.value = false
-    if (!order) return
-    if (!openOrderPhoneCall(order)) {
-      options.showError('Telefon raqami topilmadi')
-    }
-    callChoiceOrder.value = null
-  }
-
-  const onCallChoiceTelegram = () => {
-    const order = callChoiceOrder.value
-    showCallChoiceDialog.value = false
-    if (!order) return
-    runTelegramCall(order)
-    callChoiceOrder.value = null
-  }
+  const { promptCall } = useContactCall()
 
   const onCall = (order: IOrder) => {
     if (!requireServiceAuth(route.fullPath)) return
@@ -265,30 +221,18 @@ export function useOrdersChatActions(options: {
       void orderStore.warmOrderPeerAsync(String(order._id))
     }
 
-    const hasPhone = !!resolveOrderPhone(order)
-    const hasTelegram = canOrderTelegramCall(order)
-
-    if (!hasPhone && !hasTelegram) {
+    const target = contactFromOrder(order)
+    if (!target || !contactHasAnyCallOption(target)) {
       options.showError(
-        orderTelegramCallHint(order) || "Qo'ng'iroq uchun telefon yoki Telegram profili kerak",
+        "Qo'ng'iroq uchun telefon yoki Telegram profili kerak. Avval «Xabar yozish» orqali ulanib ko'ring.",
       )
       return
     }
 
-    if (hasPhone && hasTelegram) {
-      callChoiceOrder.value = order
-      showCallChoiceDialog.value = true
-      return
-    }
-
-    if (hasPhone) {
-      if (!openOrderPhoneCall(order)) {
-        options.showError('Telefon raqami topilmadi')
-      }
-      return
-    }
-
-    runTelegramCall(order)
+    promptCall(target, {
+      orderId: order._id ? String(order._id) : undefined,
+      onError: (msg) => options.showError(msg),
+    })
   }
 
   const showInterestDialog = ref(false)
@@ -458,11 +402,6 @@ export function useOrdersChatActions(options: {
     interestDialog,
     onMessage,
     onCall,
-    showCallChoiceDialog,
-    callChoiceHasPhone,
-    callChoiceHasTelegram,
-    onCallChoicePhone,
-    onCallChoiceTelegram,
     onInterest,
     onInterestView,
     onInterestChat,

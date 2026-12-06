@@ -460,7 +460,19 @@ watch(search, () => {
 })
 
 const onCall = (d: DriverRow) => {
-  if (import.meta.client && d.phone) window.location.href = `tel:+${d.phone.replace(/\D/g, '')}`
+  if (!d.id) return
+  const target = {
+    peerUserId: String(d.id),
+    name: [d.firstName, d.lastName].filter(Boolean).join(' ').trim() || d.username || d.id,
+    avatar: d.avatar,
+    username: d.username,
+    phone: d.phone,
+  }
+  useContactCall().promptCall(target, {
+    onError: (msg) => {
+      error.value = msg
+    },
+  })
 }
 
 const openDriver = (id: string) => {

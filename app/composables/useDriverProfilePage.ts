@@ -6,6 +6,7 @@ import { isTariffActive } from '~/utils/tariffActive'
 import { isPostTariffActive } from '~/utils/postTariffActive'
 import { isAdminUser } from '~/utils/userRole'
 import { normalizeTelHref } from '~/utils/phone'
+import { contactHasAnyCallOption } from '~/utils/contactCall'
 import { compactQuery } from '~/utils/navigationQuery'
 import { openSupportChatInstant } from '~/utils/openSupportChat'
 import { useChatStore } from '~/stores/chat.store'
@@ -230,8 +231,22 @@ export function useDriverProfilePage() {
   }
 
   const onCall = () => {
-    if (!telHref.value || !import.meta.client) return
-    window.location.href = telHref.value
+    const id = userId.value
+    if (!id) return
+    const p = profile.value
+    const target = {
+      peerUserId: id,
+      name: displayProfile.value?.name || p?.name || id,
+      avatar: displayProfile.value?.photos?.[0] || driver.value?.avatar || p?.photos?.[0],
+      username: p?.username,
+      phone: p?.phone || driver.value?.phone,
+    }
+    if (!contactHasAnyCallOption(target)) return
+    useContactCall().promptCall(target, {
+      onError: (msg) => {
+        driverError.value = msg
+      },
+    })
   }
 
   const saveBalance = async (amount: number) => {

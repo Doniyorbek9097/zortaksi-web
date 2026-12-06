@@ -124,12 +124,7 @@
       v-model:show-restrict-user-dialog="showRestrictUserDialog"
       v-model:show-action-error="showActionError"
       v-model:show-interest-dialog="showInterestDialog"
-      v-model:show-call-choice-dialog="showCallChoiceDialog"
       v-model:interest-dialog="interestDialog"
-      :call-choice-show-phone="callChoiceHasPhone"
-      :call-choice-show-telegram="callChoiceHasTelegram"
-      @call-choice-phone="onCallChoicePhone"
-      @call-choice-telegram="onCallChoiceTelegram"
       :is-admin="isAdmin"
       :book-confirm-message="bookConfirmMessage"
       :booking="booking"
@@ -221,11 +216,6 @@ const {
   onMessage,
   prefetchOrderChat,
   onCall,
-  showCallChoiceDialog,
-  callChoiceHasPhone,
-  callChoiceHasTelegram,
-  onCallChoicePhone,
-  onCallChoiceTelegram,
   onInterest,
   onInterestChat,
   onInterestView,

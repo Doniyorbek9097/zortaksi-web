@@ -12,6 +12,7 @@
     <OrdersRegionGroupsWelcome />
     <ClientOnly>
       <CallTelegramInAppCallOverlay />
+      <CallContactCallChoiceHost />
     </ClientOnly>
   </AuthSessionGate>
 </template>

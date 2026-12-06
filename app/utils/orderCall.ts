@@ -1,37 +1,7 @@
 import type { IOrder } from '~/types'
-import { isValidPeerUserId } from '~/utils/orderChatQuery'
-import { openTelCall, resolveOrderPhone } from '~/utils/phone'
-
-export type OrderCallKind = 'phone' | 'telegram'
-
-/** Buyurtmada qanday qo‘ng‘iroq yo‘li mavjud */
-export function resolveOrderCallKind(order: IOrder): OrderCallKind | null {
-  if (resolveOrderPhone(order)) return 'phone'
-  if (canOrderTelegramCall(order)) return 'telegram'
-  return null
-}
-
-export function canOrderTelegramCall(order: IOrder): boolean {
-  const username = String(order.sender?.username || '').replace(/^@/, '').trim()
-  if (username) return true
-  return isValidPeerUserId(order.sender?.userId)
-}
+import { contactFromOrder, contactHasAnyCallOption } from '~/utils/contactCall'
 
 export function orderHasAnyCallOption(order: IOrder): boolean {
-  return !!resolveOrderPhone(order) || canOrderTelegramCall(order)
-}
-
-/** Telefon raqami bo‘lsa — tizim qo‘ng‘irovi (tel:) */
-export function openOrderPhoneCall(order: IOrder): boolean {
-  const phone = resolveOrderPhone(order)
-  if (!phone) return false
-  return openTelCall(phone)
-}
-
-export function orderTelegramCallHint(order: IOrder): string | null {
-  if (resolveOrderPhone(order)) return null
-  if (!canOrderTelegramCall(order)) {
-    return "Mijoz uchun Telegram profili topilmadi. Avval «Xabar yozish» orqali urinib ko'ring."
-  }
-  return null
+  const c = contactFromOrder(order)
+  return c ? contactHasAnyCallOption(c) : false
 }
