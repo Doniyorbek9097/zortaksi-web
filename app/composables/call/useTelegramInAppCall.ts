@@ -1,27 +1,42 @@
 import type { IOrder } from '~/types'
 import { resolveOrderPhone } from '~/utils/phone'
 import { canOrderTelegramCall } from '~/utils/orderCall'
+import {
+  startCallConnectingSound,
+  startCallRingingSound,
+  stopCallSounds,
+  unlockCallSounds,
+  setCallSoundSpeaker,
+} from '~/composables/call/useCallSounds'
 
 export type InAppCallPhase = 'idle' | 'connecting' | 'ringing' | 'active' | 'ended' | 'failed'
 
 export type InAppCallState = {
   visible: boolean
   phase: InAppCallPhase
-  label: string
+  statusText: string
   orderId: string
   peerName: string
+  peerAvatar: string
+  peerInitial: string
   mediaReady: boolean
   error: string
+  activeSince: number | null
+  speakerOn: boolean
 }
 
 const defaultState = (): InAppCallState => ({
   visible: false,
   phase: 'idle',
-  label: '',
+  statusText: '',
   orderId: '',
   peerName: '',
+  peerAvatar: '',
+  peerInitial: '?',
   mediaReady: false,
   error: '',
+  activeSince: null,
+  speakerOn: true,
 })
 
 function peerLabel(order: IOrder): string {
@@ -30,26 +45,27 @@ function peerLabel(order: IOrder): string {
   return full || s?.username || 'Mijoz'
 }
 
-function phaseLabel(phase: InAppCallPhase, mediaReady: boolean): string {
-  switch (phase) {
-    case 'connecting':
-      return 'Telegram ulanmoqda…'
-    case 'ringing':
-      return mediaReady
-        ? 'Qo‘ng‘iroq ketmoqda…'
-        : 'Mijozga qo‘ng‘iroq yuborilmoqda…'
-    case 'active':
-      return 'Suhbatda'
-    case 'ended':
-      return 'Qo‘ng‘iroq tugadi'
-    case 'failed':
-      return 'Qo‘ng‘iroq uzildi'
-    default:
-      return ''
-  }
+function peerInitial(name: string): string {
+  const ch = String(name || '?').trim().charAt(0)
+  return ch ? ch.toUpperCase() : '?'
 }
 
-/** Eski/noto‘g‘ri nom — xatolik oldini olish */
+function statusForPhase(phase: InAppCallPhase): string {
+  if (phase === 'connecting') return 'Ulanmoqda'
+  if (phase === 'ringing') return 'Jiringlamoqda'
+  if (phase === 'active') return ''
+  if (phase === 'ended') return 'Qo‘ng‘iroq tugadi'
+  if (phase === 'failed') return 'Qo‘ng‘iroq uzildi'
+  return ''
+}
+
+function syncSounds(phase: InAppCallPhase) {
+  if (phase === 'connecting') startCallConnectingSound()
+  else if (phase === 'ringing') startCallRingingSound()
+  else stopCallSounds()
+}
+
+/** Eski/noto‘g‘ri nom */
 export function useTelegramAppCall() {
   return useTelegramInAppCall()
 }
@@ -57,21 +73,34 @@ export function useTelegramAppCall() {
 export function useTelegramInAppCall() {
   const state = useState<InAppCallState>('zt:in-app-telegram-call', defaultState)
 
+  const setPhase = (phase: InAppCallPhase, patch: Partial<InAppCallState> = {}) => {
+    const activeSince =
+      phase === 'active'
+        ? patch.activeSince ?? state.value.activeSince ?? Date.now()
+        : phase === 'connecting' || phase === 'ringing'
+          ? null
+          : state.value.activeSince
+
+    state.value = {
+      ...state.value,
+      ...patch,
+      phase,
+      statusText: statusForPhase(phase),
+      activeSince: phase === 'active' ? activeSince : phase === 'connecting' || phase === 'ringing' ? null : state.value.activeSince,
+    }
+    syncSounds(phase)
+  }
+
   const applySocketPayload = (payload: Record<string, unknown>) => {
     if (payload.type !== 'state') return
     const phase = String(payload.phase || '') as InAppCallPhase
     if (!state.value.visible) return
-  if (payload.orderId && state.value.orderId && String(payload.orderId) !== state.value.orderId) {
+    if (payload.orderId && state.value.orderId && String(payload.orderId) !== state.value.orderId) {
       return
     }
     const mediaReady = payload.mediaReady === true || state.value.mediaReady
-    state.value = {
-      ...state.value,
-      phase: phase === 'ringing' || phase === 'active' || phase === 'ended' || phase === 'failed'
-        ? phase
-        : state.value.phase,
-      mediaReady,
-      label: phaseLabel(phase, mediaReady),
+    if (phase === 'ringing' || phase === 'active' || phase === 'ended' || phase === 'failed') {
+      setPhase(phase, { mediaReady })
     }
     if (phase === 'ended' || phase === 'failed') {
       setTimeout(() => close(), 1800)
@@ -79,10 +108,18 @@ export function useTelegramInAppCall() {
   }
 
   const close = () => {
+    stopCallSounds()
     state.value = defaultState()
   }
 
+  const toggleSpeaker = () => {
+    const next = !state.value.speakerOn
+    state.value = { ...state.value, speakerOn: next }
+    setCallSoundSpeaker(next)
+  }
+
   const hangup = async () => {
+    stopCallSounds()
     try {
       await useApi('/orders/telegram-call/stop', { method: 'POST' })
     } catch {
@@ -99,32 +136,36 @@ export function useTelegramInAppCall() {
     if (resolveOrderPhone(order)) return false
     if (!canOrderTelegramCall(order)) return false
 
+    unlockCallSounds()
+
     const orderId = String(order._id)
+    const name = peerLabel(order)
     state.value = {
+      ...defaultState(),
       visible: true,
       phase: 'connecting',
-      label: phaseLabel('connecting', false),
+      statusText: statusForPhase('connecting'),
       orderId,
-      peerName: peerLabel(order),
-      mediaReady: false,
-      error: '',
+      peerName: name,
+      peerAvatar: String(order.sender?.avatar || ''),
+      peerInitial: peerInitial(name),
+      speakerOn: true,
     }
+    syncSounds('connecting')
 
     try {
       await ensureMicAccess()
-      const res = await useApi<{ success?: boolean; message?: string; data?: { status?: string; mediaReady?: boolean } }>(
-        `/orders/${orderId}/telegram-call`,
-        { method: 'POST' },
-      )
+      const res = await useApi<{
+        success?: boolean
+        message?: string
+        data?: { status?: string; mediaReady?: boolean }
+      }>(`/orders/${orderId}/telegram-call`, { method: 'POST' })
+
       if (!res?.success) {
         throw new Error(res?.message || 'Qo‘ng‘iroqni boshlab bo‘lmadi')
       }
-      state.value = {
-        ...state.value,
-        phase: 'ringing',
-        label: phaseLabel('ringing', !!res.data?.mediaReady),
-        mediaReady: !!res.data?.mediaReady,
-      }
+
+      setPhase('ringing', { mediaReady: !!res.data?.mediaReady })
       return true
     } catch (e: unknown) {
       const ax = e as { response?: { data?: { message?: string } } }
@@ -132,12 +173,7 @@ export function useTelegramInAppCall() {
         ax.response?.data?.message ||
         (e instanceof Error ? e.message : '') ||
         "Qo'ng'iroqni boshlab bo'lmadi"
-      state.value = {
-        ...state.value,
-        phase: 'failed',
-        label: phaseLabel('failed', false),
-        error: msg,
-      }
+      setPhase('failed', { error: msg })
       setTimeout(() => close(), 2500)
       return false
     }
@@ -149,6 +185,8 @@ export function useTelegramInAppCall() {
     applySocketPayload,
     hangup,
     close,
+    toggleSpeaker,
+    setPhase,
   }
 }
 

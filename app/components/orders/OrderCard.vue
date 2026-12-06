@@ -130,7 +130,10 @@
         </div>
 
         <!-- Xabar / Telefon — band bo'lsa faqat band qilgan yoki admin uchun -->
-        <div v-if="showContactActions" class="grid grid-cols-2 gap-2">
+        <div
+          v-if="showContactActions"
+          :class="hasCallButton ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1'"
+        >
           <button type="button"
             class="min-h-[46px] min-w-0 inline-flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl text-[12px] font-black whitespace-nowrap overflow-hidden text-sky-600 dark:text-sky-400 bg-sky-500/10 hover:bg-sky-500/15 active:scale-[0.98] transition-all"
             @pointerdown.stop="prefetchMessage"
@@ -139,24 +142,15 @@
             <font-awesome-icon icon="fa-solid fa-comments" class="text-sm shrink-0" />
             <span class="truncate">Xabar yozish</span>
           </button>
-          <a
-            v-if="callPhone"
-            :href="normalizeTelHref(callPhone)"
-            class="min-h-[46px] min-w-0 inline-flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl text-[12px] font-black whitespace-nowrap overflow-hidden text-violet-600 dark:text-violet-400 bg-violet-500/10 hover:bg-violet-500/15 active:scale-[0.98] transition-all"
-            @click.stop="$emit('call')"
-          >
-            <font-awesome-icon icon="fa-solid fa-phone" class="text-sm shrink-0" />
-            <span class="truncate">{{ callButtonLabel }}</span>
-          </a>
           <button
-            v-else
+            v-if="hasCallButton"
             type="button"
-            class="min-h-[46px] min-w-0 inline-flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl text-[12px] font-black whitespace-nowrap overflow-hidden text-[#2AABEE] dark:text-sky-300 bg-sky-500/10 hover:bg-sky-500/15 active:scale-[0.98] transition-all"
+            class="min-h-[46px] min-w-0 inline-flex items-center justify-center gap-1.5 px-2 py-3 rounded-xl text-[12px] font-black whitespace-nowrap overflow-hidden text-violet-600 dark:text-violet-400 bg-violet-500/10 hover:bg-violet-500/15 active:scale-[0.98] transition-all"
             @pointerdown.stop="prefetchCall"
             @click.stop="$emit('call')"
           >
-            <font-awesome-icon icon="fa-brands fa-telegram" class="text-sm shrink-0" />
-            <span class="truncate">{{ callButtonLabel }}</span>
+            <font-awesome-icon icon="fa-solid fa-phone" class="text-sm shrink-0" />
+            <span class="truncate">Telefon qilish</span>
           </button>
         </div>
 
@@ -253,8 +247,8 @@
 <script setup lang="ts">
 import type { IOrder } from '~/types'
 import OrdersOrderVoicePlayer from '~/components/orders/OrderVoicePlayer.vue'
-import { orderCallButtonLabel } from '~/utils/orderCall'
-import { hidePhoneNumbers, normalizeTelHref, resolveOrderPhone } from '~/utils/phone'
+import { orderHasAnyCallOption } from '~/utils/orderCall'
+import { hidePhoneNumbers } from '~/utils/phone'
 import { buildGroupViewUrl } from '~/utils/telegramLinks'
 import { formatOrderNumber } from '~/utils/orderNumber'
 import { shortGroupTitle } from '~/utils/shortGroupTitle'
@@ -386,9 +380,7 @@ const orderMessageText = computed(() => {
     .trim()
 })
 
-/** 1) callPhone / xabar (oxirgi telefon) → 2) sender.phone */
-const callPhone = computed(() => resolveOrderPhone(props.order))
-const callButtonLabel = computed(() => orderCallButtonLabel(props.order))
+const hasCallButton = computed(() => orderHasAnyCallOption(props.order))
 
 const senderName = computed(() => {
   const s = props.order.sender

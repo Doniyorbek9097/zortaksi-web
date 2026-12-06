@@ -17,9 +17,8 @@ export function canOrderTelegramCall(order: IOrder): boolean {
   return isValidPeerUserId(order.sender?.userId)
 }
 
-/** Tugma yorlig‘i (o‘zbekcha) */
-export function orderCallButtonLabel(order: IOrder): string {
-  return resolveOrderCallKind(order) === 'telegram' ? "Telegram qo'ng'iroq" : 'Telefon qilish'
+export function orderHasAnyCallOption(order: IOrder): boolean {
+  return !!resolveOrderPhone(order) || canOrderTelegramCall(order)
 }
 
 /** Telefon raqami bo‘lsa — tizim qo‘ng‘irovi (tel:) */

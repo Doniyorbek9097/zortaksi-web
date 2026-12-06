@@ -110,6 +110,14 @@
       @chat="$emit('interest-chat', $event)"
       @view="$emit('interest-view', $event)"
     />
+
+    <OrdersCallChoiceDialog
+      v-model="showCallChoiceDialog"
+      :show-phone="callChoiceShowPhone"
+      :show-telegram="callChoiceShowTelegram"
+      @phone="$emit('call-choice-phone')"
+      @telegram="$emit('call-choice-telegram')"
+    />
   </div>
 </template>
 
@@ -136,6 +144,8 @@ defineProps<{
   interestCount: number
   interestLoading: boolean
   currentUserId?: string
+  callChoiceShowPhone: boolean
+  callChoiceShowTelegram: boolean
 }>()
 
 defineEmits<{
@@ -152,6 +162,8 @@ defineEmits<{
   'cancel-restrict-user': []
   'interest-chat': [user: IInterestedUser]
   'interest-view': [user: IInterestedUser]
+  'call-choice-phone': []
+  'call-choice-telegram': []
 }>()
 
 const showBookDialog = defineModel<boolean>('showBookDialog', { required: true })
@@ -162,6 +174,7 @@ const showBlockUserDialog = defineModel<boolean>('showBlockUserDialog', { requir
 const showRestrictUserDialog = defineModel<boolean>('showRestrictUserDialog', { required: true })
 const showActionError = defineModel<boolean>('showActionError', { required: true })
 const showInterestDialog = defineModel<boolean>('showInterestDialog', { required: true })
+const showCallChoiceDialog = defineModel<boolean>('showCallChoiceDialog', { required: true })
 
 /** Qiziqish dialogi — parent composable close/resetOpening chaqiradi */
 const interestDialog = defineModel<{
