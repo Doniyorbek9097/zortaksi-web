@@ -11,7 +11,6 @@ function isOnChatsListPage() {
 import { resolveAuthToken } from '~/utils/activeAccount'
 import { getAuthCookieOptions } from '~/utils/authCookie'
 import { debounce } from '~/utils/debounce'
-import { useTelegramInAppCall } from '~/composables/call/useTelegramInAppCall'
 import {
   loadOrderFilterKeywords,
   loadOrderFilterBotGroupId,
@@ -116,10 +115,6 @@ export default defineNuxtPlugin(() => {
     socket.on('messages:read', (data) => chatStore.onMessagesRead(data))
     socket.on('messages:deleted', (data) => chatStore.onMessagesDeleted(data))
     socket.on('chat:connect', (data) => chatStore.onChatConnect(data))
-    socket.on('call:state', (data) => {
-      const { applySocketPayload } = useTelegramInAppCall()
-      applySocketPayload((data || {}) as Record<string, unknown>)
-    })
     socket.on('peer:presence', (data) => chatStore.onPeerPresence(data))
     socket.on('peer:typing', (data) => chatStore.onPeerTyping(data))
     socket.on('tariff:expired', () => {

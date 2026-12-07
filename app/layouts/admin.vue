@@ -1,9 +1,5 @@
 <template>
   <AuthSessionGate>
-    <CallContactCallChoiceHost />
-    <ClientOnly>
-      <CallTelegramInAppCallOverlay />
-    </ClientOnly>
     <BasePullToRefresh
       :disabled="ptr.disabled"
       :scroll-selector="ptr.scrollSelector"

@@ -224,9 +224,7 @@ export function useOrdersChatActions(options: {
 
     const target = contactFromOrder(order)
     if (!target || !contactHasAnyCallOption(target)) {
-      options.showError(
-        "Qo'ng'iroq uchun telefon yoki Telegram profili kerak. Avval «Xabar yozish» orqali ulanib ko'ring.",
-      )
+      options.showError("Qo'ng'iroq uchun telefon raqami kerak")
       return
     }
 

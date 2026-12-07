@@ -339,12 +339,9 @@
       :placeholder="composerPlaceholder"
       :slash-commands="adminSlashCommands"
       :support="isSupportPremium"
-      :call-as-button="showCallAction"
-      call-label="Telefon qilish"
       @send="onSend"
       @voice="onVoice"
       @photo="onPhoto"
-      @call="onPromptCall"
     />
 
     <BaseConfirmDialog

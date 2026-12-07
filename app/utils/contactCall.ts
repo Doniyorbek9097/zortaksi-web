@@ -34,12 +34,8 @@ export function contactHasPhone(target: ContactCallTarget): boolean {
   return !!resolveContactPhone(target)
 }
 
-export function contactHasTelegram(target: ContactCallTarget): boolean {
-  return isValidPeerUserId(target.peerUserId)
-}
-
 export function contactHasAnyCallOption(target: ContactCallTarget): boolean {
-  return contactHasPhone(target) || contactHasTelegram(target)
+  return contactHasPhone(target)
 }
 
 export type ContactCallResolveHints = {

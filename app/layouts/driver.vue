@@ -10,10 +10,6 @@
     </BasePullToRefresh>
     <DriverBottomNavigation />
     <OrdersRegionGroupsWelcome />
-    <CallContactCallChoiceHost />
-    <ClientOnly>
-      <CallTelegramInAppCallOverlay />
-    </ClientOnly>
   </AuthSessionGate>
 </template>
 
