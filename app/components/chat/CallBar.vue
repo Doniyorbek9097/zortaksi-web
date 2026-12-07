@@ -28,7 +28,7 @@ const props = withDefaults(
   }>(),
   {
     href: '',
-    label: "Qo'ng'iroq qiling",
+    label: 'Telefon qilish',
     compact: false,
     asButton: false,
   },

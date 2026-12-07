@@ -16,18 +16,15 @@
       :clearing="isClearingHistory"
       @back="goBack"
       @clear="openClearHistoryDialog"
-    >
-      <template v-if="showCallAction" #actions>
-        <button
-          type="button"
-          class="w-10 h-10 rounded-full inline-flex items-center justify-center bg-emerald-500 text-white shadow-md shadow-emerald-500/30 active:scale-95 transition-transform"
-          aria-label="Qo'ng'iroq qilish"
-          @click="onPromptCall"
-        >
-          <font-awesome-icon icon="fa-solid fa-phone" class="text-[15px]" />
-        </button>
-      </template>
-    </ChatHeader>
+    />
+
+    <ChatCallBar
+      v-if="showCallAction"
+      :href="callTelHref"
+      :as-button="!callTelHref"
+      label="Telefon qilish"
+      @call="onPromptCall"
+    />
 
     <ChatSupportWelcomeCard v-if="isSupportPremium" />
 

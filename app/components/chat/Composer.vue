@@ -233,7 +233,7 @@ const props = withDefaults(
     placeholder: '',
     slashCommands: () => [],
     callHref: '',
-    callLabel: "Qo'ng'iroq qiling",
+    callLabel: 'Telefon qilish',
     callAsButton: false,
     support: false,
   },
