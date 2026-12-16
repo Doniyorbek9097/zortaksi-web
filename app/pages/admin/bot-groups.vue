@@ -190,16 +190,17 @@ const onSubmit = async () => {
     },
   }
 
+  const hasPublic = !!payload.public.username
+  const hasPrivate = !!payload.private.inviteLink
+
   try {
+    if (!hasPublic && !hasPrivate) {
+      error.value = 'Kamida bittasi majburiy: public @username yoki private invite link'
+      return
+    }
     if (editingSlug.value) {
       await store.updateRegion(editingSlug.value, payload)
     } else {
-      const hasPublic = !!payload.public.username
-      const hasPrivate = !!payload.private.inviteLink
-      if (!hasPublic && !hasPrivate) {
-        error.value = 'Public @username yoki private invite link kiriting'
-        return
-      }
       if (hasPublic && tokenUsage.value && !tokenUsage.value.canAddPublic) {
         error.value = `Bu bot uchun maksimum ${tokenUsage.value.maxPublic} ta public guruh`
         return

@@ -34,9 +34,10 @@
       </p>
 
       <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-relaxed">
-        Har bir hudud uchun slug, public @username va private invite link (bot token ixtiyoriy).
-        <span v-if="showPrivateSection">Public ixtiyoriy — faqat private ham bo'lishi mumkin.</span>
-        <span v-else>Bu token uchun private allaqachon mavjud — faqat public qo'shiladi.</span>
+        Slug va bot token ixtiyoriy. <strong>Public yoki private</strong> dan kamida bittasi majburiy; qolganlari ixtiyoriy.
+        <span v-if="!showPrivateSection">
+          Bu bot token uchun boshqa hududda private bor — shu yerda faqat public qo'shish mumkin.
+        </span>
       </p>
 
       <form class="space-y-3" @submit.prevent="onSubmit">
@@ -160,10 +161,10 @@
         </div>
 
         <div
-          v-if="showPrivateSection"
+          v-if="showMembershipSection"
           class="rounded-xl border border-emerald-200/80 dark:border-emerald-900/50 bg-emerald-50/60 dark:bg-emerald-950/25 p-3 space-y-2"
         >
-          <p class="text-[11px] font-black text-emerald-700 dark:text-emerald-300">Private a'zolik</p>
+          <p class="text-[11px] font-black text-emerald-700 dark:text-emerald-300">Tekin / pullik</p>
           <label class="flex items-start gap-2.5 cursor-pointer select-none">
             <input
               :checked="!modelValue.privateMembershipFree"
@@ -190,7 +191,7 @@
             <span class="text-[13px] font-bold text-slate-700 dark:text-slate-200 leading-snug">
               Tekin
               <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
-                Hech kim chiqarilmaydi (bazada yo'q, xato yoki nofaol bo'lsa ham).
+                Private da hech kim chiqarilmaydi; publicdagi «Buyurtma olish» har qanday foydalanuvchiga DM yuboradi.
               </span>
             </span>
           </label>
@@ -202,7 +203,7 @@
         >
           <p class="text-[11px] font-black text-violet-700 dark:text-violet-300 flex items-center gap-1.5">
             <font-awesome-icon icon="fa-solid fa-lock" class="text-[10px]" />
-            Private invite link
+            Private invite link (ixtiyoriy)
           </p>
           <BaseInput
             :model-value="modelValue.private.inviteLink"
@@ -337,6 +338,13 @@ const expanded = ref(false)
 
 const showListenerSelect = computed(() => props.showListenerSelect !== false)
 const showPrivateSection = computed(() => props.showPrivateSection !== false)
+/** Public-only hududda ham tekin/pullik (buyurtma olish) sozlashi mumkin */
+const showMembershipSection = computed(
+  () =>
+    props.editing ||
+    !!String(props.modelValue.public?.username || '').trim() ||
+    !!String(props.modelValue.private?.inviteLink || '').trim(),
+)
 
 watch(
   () => props.editing,
