@@ -161,6 +161,43 @@
 
         <div
           v-if="showPrivateSection"
+          class="rounded-xl border border-emerald-200/80 dark:border-emerald-900/50 bg-emerald-50/60 dark:bg-emerald-950/25 p-3 space-y-2"
+        >
+          <p class="text-[11px] font-black text-emerald-700 dark:text-emerald-300">Private a'zolik</p>
+          <label class="flex items-start gap-2.5 cursor-pointer select-none">
+            <input
+              :checked="!modelValue.privateMembershipFree"
+              type="radio"
+              name="private-membership-mode"
+              class="mt-1 w-4 h-4 border-slate-300 text-emerald-500 focus:ring-emerald-500"
+              @change="patch('privateMembershipFree', false)"
+            />
+            <span class="text-[13px] font-bold text-slate-700 dark:text-slate-200 leading-snug">
+              Pullik
+              <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                Admin userbot faqat faol tarif/limiti bor haydovchilarni qoldiradi; qolganlarni chiqaradi.
+              </span>
+            </span>
+          </label>
+          <label class="flex items-start gap-2.5 cursor-pointer select-none">
+            <input
+              :checked="modelValue.privateMembershipFree"
+              type="radio"
+              name="private-membership-mode"
+              class="mt-1 w-4 h-4 border-slate-300 text-emerald-500 focus:ring-emerald-500"
+              @change="patch('privateMembershipFree', true)"
+            />
+            <span class="text-[13px] font-bold text-slate-700 dark:text-slate-200 leading-snug">
+              Tekin
+              <span class="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                Hech kim chiqarilmaydi (bazada yo'q, xato yoki nofaol bo'lsa ham).
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <div
+          v-if="showPrivateSection"
           class="rounded-xl border border-violet-200/80 dark:border-violet-900/50 bg-violet-50/60 dark:bg-violet-950/25 p-3 space-y-2"
         >
           <p class="text-[11px] font-black text-violet-700 dark:text-violet-300 flex items-center gap-1.5">
@@ -263,6 +300,8 @@ export interface BotGroupFormModel {
   active: boolean
   postOrdersToPublic: boolean
   groupInviteRewardAmount: number
+  /** true = tekin private, chiqarish yo'q */
+  privateMembershipFree: boolean
   public: { username: string }
   private: { inviteLink: string }
 }

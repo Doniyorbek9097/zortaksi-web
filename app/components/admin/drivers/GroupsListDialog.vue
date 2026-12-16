@@ -33,7 +33,7 @@
               class="shrink-0 px-4 py-2 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800"
             >
               <span class="text-[11px] font-bold text-slate-500">
-                {{ selectedIds.size }} / {{ groups.length }} tanlangan
+                {{ selectedIds.size }} / {{ MAX_POST_GROUPS }} tanlangan · {{ groups.length }} guruh
               </span>
               <div class="flex gap-2">
                 <button

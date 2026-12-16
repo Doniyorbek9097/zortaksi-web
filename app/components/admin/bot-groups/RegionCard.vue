@@ -92,6 +92,18 @@
         </div>
       </div>
 
+      <div v-if="card.private" class="flex items-start gap-2 text-[12px]">
+        <span class="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0 text-emerald-600">
+          <font-awesome-icon icon="fa-solid fa-users-rectangle" class="text-[11px]" />
+        </span>
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Private a'zolik</p>
+          <p class="font-semibold text-slate-700 dark:text-slate-200">
+            {{ card.privateMembershipFree ? 'Tekin' : 'Pullik' }}
+          </p>
+        </div>
+      </div>
+
       <div class="space-y-2">
         <AdminBotGroupsGroupSidePanel
           v-if="card.public"

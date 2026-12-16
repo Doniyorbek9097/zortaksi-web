@@ -24,7 +24,7 @@ export interface PostGroup {
 
 export const AD_PRICE = 2000
 export const ADS_BROADCAST_PRICE = 500
-export const MAX_POST_GROUPS = 20
+export const MAX_POST_GROUPS = 100
 /** Avto e'lon oralig‘i (daqiqa) — faqat preset tugmalar */
 export const POST_INTERVAL_PRESET_MINUTES = [5, 10, 15, 20, 30, 60] as const
 export const MIN_POST_INTERVAL_MIN = POST_INTERVAL_PRESET_MINUTES[0]

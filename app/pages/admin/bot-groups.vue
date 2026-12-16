@@ -134,6 +134,7 @@ const emptyForm = (): BotGroupFormModel => ({
   active: true,
   postOrdersToPublic: true,
   groupInviteRewardAmount: 500,
+  privateMembershipFree: false,
   public: { username: '' },
   private: { inviteLink: '' },
 })
@@ -180,6 +181,7 @@ const onSubmit = async () => {
     active: form.value.active,
     postOrdersToPublic: form.value.postOrdersToPublic,
     groupInviteRewardAmount: form.value.groupInviteRewardAmount,
+    privateMembershipFree: !!form.value.privateMembershipFree,
     public: {
       username: normalizePublicGroupUsernameInput(form.value.public.username),
     },
@@ -224,6 +226,7 @@ const startEdit = (card: BotRegionCard) => {
     active: card.active,
     postOrdersToPublic: card.postOrdersToPublic !== false,
     groupInviteRewardAmount: card.groupInviteRewardAmount ?? 500,
+    privateMembershipFree: !!card.privateMembershipFree,
     public: {
       username: (() => {
         const u = String(card.public?.username || '').trim().replace(/^@/, '')

@@ -25,6 +25,7 @@ export interface BotGroupRow {
   lastError?: string
   postOrdersToPublic?: boolean
   groupInviteRewardAmount?: number
+  privateMembershipFree?: boolean
 }
 
 export interface BotRegionCard {
@@ -36,6 +37,7 @@ export interface BotRegionCard {
   active: boolean
   postOrdersToPublic?: boolean
   groupInviteRewardAmount?: number
+  privateMembershipFree?: boolean
   public?: BotGroupRow
   private?: BotGroupRow
 }
@@ -66,6 +68,7 @@ export type BotRegionPayload = {
   botToken?: string
   postOrdersToPublic?: boolean
   groupInviteRewardAmount?: number
+  privateMembershipFree?: boolean
   public: BotRegionSidePayload
   private: BotRegionSidePayload
 }
@@ -103,6 +106,7 @@ const toRow = (g: any): BotGroupRow => ({
   lastError: g.lastError,
   postOrdersToPublic: g.postOrdersToPublic !== false,
   groupInviteRewardAmount: Number(g.groupInviteRewardAmount ?? 500),
+  privateMembershipFree: !!g.privateMembershipFree,
 })
 
 function buildRegionCards(rows: BotGroupRow[]): BotRegionCard[] {
@@ -123,6 +127,7 @@ function buildRegionCards(rows: BotGroupRow[]): BotRegionCard[] {
         active: row.active,
         postOrdersToPublic: row.postOrdersToPublic !== false,
         groupInviteRewardAmount: row.groupInviteRewardAmount ?? 500,
+        privateMembershipFree: !!row.privateMembershipFree,
       })
     }
     const card = map.get(slug)!
@@ -135,6 +140,9 @@ function buildRegionCards(rows: BotGroupRow[]): BotRegionCard[] {
     if (row.postOrdersToPublic !== undefined) card.postOrdersToPublic = row.postOrdersToPublic !== false
     if (row.groupInviteRewardAmount !== undefined) {
       card.groupInviteRewardAmount = Number(row.groupInviteRewardAmount)
+    }
+    if (row.privateMembershipFree !== undefined) {
+      card.privateMembershipFree = !!row.privateMembershipFree
     }
     card.active = card.active || row.active
   }
@@ -207,6 +215,7 @@ export const useBotGroupStore = defineStore('botGroup', () => {
           active: payload.active !== false,
           postOrdersToPublic: payload.postOrdersToPublic !== false,
           groupInviteRewardAmount: payload.groupInviteRewardAmount ?? 500,
+          privateMembershipFree: !!payload.privateMembershipFree,
           botToken: payload.botToken?.trim(),
           public: {
             username: normalizePublicGroupUsernameInput(payload.public.username || ''),
@@ -245,6 +254,9 @@ export const useBotGroupStore = defineStore('botGroup', () => {
       if (payload.postOrdersToPublic !== undefined) body.postOrdersToPublic = !!payload.postOrdersToPublic
       if (payload.groupInviteRewardAmount !== undefined) {
         body.groupInviteRewardAmount = Number(payload.groupInviteRewardAmount)
+      }
+      if (payload.privateMembershipFree !== undefined) {
+        body.privateMembershipFree = !!payload.privateMembershipFree
       }
       if (payload.botToken?.trim()) body.botToken = payload.botToken.trim()
       if (payload.public) {
