@@ -1,5 +1,9 @@
 import { notifyFlutterChrome } from '~/utils/flutterChromeBridge'
-import { maintainPwaNativeChromeRelease, scheduleThemeColorRepaint } from '~/utils/themeColorMeta'
+import {
+  maintainPwaDeviceSystemChrome,
+  scheduleThemeColorRepaint,
+  syncPwaDeviceSystemChrome,
+} from '~/utils/themeColorMeta'
 import { applyRootThemeBootstrap } from '~/utils/themeBoot'
 import {
   STATUS_BAR_CHROME,
@@ -84,7 +88,9 @@ export function applyBrowserChrome(value: ThemeName) {
   }
 
   root.style.colorScheme = htmlColorSchemeCss(value)
-  if (!pwaNativeChromeFollowsDevice()) {
+  if (pwaNativeChromeFollowsDevice()) {
+    syncPwaDeviceSystemChrome()
+  } else {
     scheduleThemeColorRepaint(value, statusBarColor, color)
   }
 
@@ -100,7 +106,7 @@ export function applyBrowserChrome(value: ThemeName) {
   }
 
   notifyFlutterChrome(
-    { mode: value, status: color, nav: TABBAR_CHROME[value] },
+    { mode: value, status: statusBarColor, nav: TABBAR_CHROME[value] },
     0,
   )
 }
@@ -159,7 +165,7 @@ export const useTheme = () => {
       syncChrome()
     })
     syncChrome()
-    if (pwaNativeChromeFollowsDevice()) maintainPwaNativeChromeRelease()
+    if (pwaNativeChromeFollowsDevice()) maintainPwaDeviceSystemChrome()
     if (!visibilityChromeBound) {
       visibilityChromeBound = true
       document.addEventListener('visibilitychange', () => {

@@ -1,5 +1,5 @@
 import { isFlutterWebView } from '~/utils/appEmbed'
-import { THEME_CHROME, TABBAR_CHROME, type ThemeName } from '~/utils/themeChrome'
+import { STATUS_BAR_CHROME, TABBAR_CHROME, type ThemeName } from '~/utils/themeChrome'
 
 export { TABBAR_CHROME }
 
@@ -41,13 +41,12 @@ export function readTabbarChromeColor(): string | undefined {
 
 function buildPayload(payload?: FlutterChromePayload): string {
   const root = document.documentElement
-  const mode =
-    payload?.mode ?? (root.classList.contains('dark') ? 'dark' : 'light')
-  const status =
-    payload?.status ??
-    (root.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content?.trim() ||
-      THEME_CHROME[mode])
-  const nav = payload?.nav ?? root.dataset.ztChromeNav ?? readTabbarChromeColor() ?? status
+  const mode: ThemeName =
+    payload?.mode ??
+    (root.dataset.ztTheme === 'dark' || root.classList.contains('dark') ? 'dark' : 'light')
+  const status = payload?.status ?? STATUS_BAR_CHROME[mode]
+  const nav =
+    payload?.nav ?? readTabbarChromeColor() ?? root.dataset.ztChromeNav ?? TABBAR_CHROME[mode]
   return `${mode}|${status}|${nav}`
 }
 

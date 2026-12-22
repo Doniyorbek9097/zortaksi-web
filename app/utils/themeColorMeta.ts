@@ -84,57 +84,61 @@ export function replaceIosStatusBarMeta(mode: ThemeName): void {
   el.content = style
 }
 
-const MANAGED_THEME_META_IDS = [THEME_META_ID, THEME_META_LIGHT_ID, THEME_META_DARK_ID]
-
-/** PWA: status/nav bar ranglarini ilova belgilamaydi — qurilma dark/light */
-export function releasePwaNativeChromeToDevice(): void {
+/** PWA: status + pastki navigatsiya — faqat qurilma `prefers-color-scheme` (ilova temasi emas) */
+export function syncPwaDeviceSystemChrome(): void {
   if (!import.meta.client || !pwaNativeChromeFollowsDevice()) return
 
-  for (const id of MANAGED_THEME_META_IDS) {
-    document.getElementById(id)?.remove()
-  }
-  document.getElementById(IOS_STATUS_ID)?.remove()
-  document.querySelectorAll('meta[name="color-scheme"][data-zt-meta]').forEach((n) => n.remove())
-  document.querySelectorAll('meta[name="theme-color"]').forEach((n) => n.remove())
-
-  document.documentElement.style.colorScheme = 'light dark'
+  const mode = deviceUiTheme()
+  const color = STATUS_BAR_CHROME[mode]
+  replaceThemeColorMeta(color)
+  replaceColorSchemeMeta(mode)
+  replaceIosStatusBarMeta(mode)
 }
 
-let pwaChromeReleaseObserver: MutationObserver | undefined
+function expectedPwaDeviceThemeColor(): string {
+  return STATUS_BAR_CHROME[deviceUiTheme()]
+}
 
-export function maintainPwaNativeChromeRelease(): void {
+let pwaDeviceChromeObserver: MutationObserver | undefined
+
+export function maintainPwaDeviceSystemChrome(): void {
   if (!import.meta.client || !pwaNativeChromeFollowsDevice()) return
 
-  const sweep = () => {
-    if (document.querySelector('meta[name="theme-color"]')) {
-      document.querySelectorAll('meta[name="theme-color"]').forEach((n) => n.remove())
+  const reconcile = () => {
+    const want = expectedPwaDeviceThemeColor()
+    const primary =
+      document.getElementById(THEME_META_ID) ??
+      document.querySelector<HTMLMetaElement>('meta[name="theme-color"]:not([media])')
+    if (!primary || primary.getAttribute('content')?.toLowerCase() !== want.toLowerCase()) {
+      syncPwaDeviceSystemChrome()
     }
-    document.documentElement.style.colorScheme = 'light dark'
   }
 
-  releasePwaNativeChromeToDevice()
-  sweep()
+  syncPwaDeviceSystemChrome()
 
-  if (!pwaChromeReleaseObserver) {
-    pwaChromeReleaseObserver = new MutationObserver(sweep)
-    pwaChromeReleaseObserver.observe(document.head, {
+  if (!pwaDeviceChromeObserver) {
+    pwaDeviceChromeObserver = new MutationObserver(() => reconcile())
+    pwaDeviceChromeObserver.observe(document.head, {
       childList: true,
       subtree: true,
       attributes: true,
       attributeFilter: ['content', 'name'],
     })
     try {
-      window
-        .matchMedia('(prefers-color-scheme: dark)')
-        .addEventListener('change', () => releasePwaNativeChromeToDevice())
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        syncPwaDeviceSystemChrome()
+      })
     } catch {
       /* */
     }
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') releasePwaNativeChromeToDevice()
+      if (document.visibilityState === 'visible') syncPwaDeviceSystemChrome()
     })
   }
 }
+
+/** @deprecated — maintainPwaDeviceSystemChrome */
+export const maintainPwaNativeChromeRelease = maintainPwaDeviceSystemChrome
 
 export function scheduleThemeColorRepaint(
   mode: ThemeName,
@@ -142,7 +146,10 @@ export function scheduleThemeColorRepaint(
   _pageBg?: string,
 ): void {
   if (!import.meta.client) return
-  if (pwaNativeChromeFollowsDevice()) return
+  if (pwaNativeChromeFollowsDevice()) {
+    syncPwaDeviceSystemChrome()
+    return
+  }
 
   const apply = () => {
     replaceThemeColorMeta(statusBarColor)
