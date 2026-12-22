@@ -125,9 +125,9 @@
           <div class="flex items-center shrink-0">
             <button
               type="button"
-              class="px-1.5 py-0.5 rounded-md text-[8px] font-black uppercase bg-white/90 dark:bg-slate-900 border border-sky-200/80 dark:border-sky-700 text-sky-700 dark:text-sky-300 disabled:opacity-45"
-              :disabled="resettingChannel === 'click'"
-              @click="emit('reset-channel', 'click')"
+              class="min-h-[28px] min-w-[44px] px-2 py-1 rounded-md text-[9px] font-black uppercase bg-white/90 dark:bg-slate-900 border border-sky-200/80 dark:border-sky-700 text-sky-700 dark:text-sky-300 disabled:opacity-45 touch-manipulation"
+              :disabled="!!resettingChannel"
+              @click.stop="emit('reset-channel', 'click')"
             >
               <font-awesome-icon
                 v-if="resettingChannel === 'click'"
@@ -174,9 +174,9 @@
           <div class="flex items-center shrink-0">
             <button
               type="button"
-              class="px-1.5 py-0.5 rounded-md text-[8px] font-black uppercase bg-white/90 dark:bg-slate-900 border border-violet-200/80 dark:border-violet-700 text-violet-700 dark:text-violet-300 disabled:opacity-45"
-              :disabled="resettingChannel === 'card'"
-              @click="emit('reset-channel', 'card')"
+              class="min-h-[28px] min-w-[44px] px-2 py-1 rounded-md text-[9px] font-black uppercase bg-white/90 dark:bg-slate-900 border border-violet-200/80 dark:border-violet-700 text-violet-700 dark:text-violet-300 disabled:opacity-45 touch-manipulation"
+              :disabled="!!resettingChannel"
+              @click.stop="emit('reset-channel', 'card')"
             >
               <font-awesome-icon
                 v-if="resettingChannel === 'card'"

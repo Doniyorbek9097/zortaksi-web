@@ -188,12 +188,16 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
 
   const resetPaymentChannel = async (channel: 'click' | 'card') => {
     resettingChannel.value = channel
+    error.value = ''
     try {
       const res = await useApi('/admin/dashboard/payment-channel-reset', {
         method: 'POST',
         body: { channel },
       })
-      if (res.success && res.data?.monthIncome && data.value) {
+      if (!res?.success) {
+        throw new Error(res?.message || 'Restart bajarilmadi')
+      }
+      if (res.data?.monthIncome && data.value) {
         data.value = {
           ...data.value,
           monthIncome: {
@@ -202,8 +206,15 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
           },
         }
         saveCached()
+      } else {
+        await fetchStats({ background: true })
       }
       return res
+    } catch (e: unknown) {
+      const err = e as { response?: { data?: { message?: string } }; message?: string }
+      error.value =
+        err?.response?.data?.message || err?.message || 'Restart bajarilmadi'
+      throw e
     } finally {
       resettingChannel.value = null
     }

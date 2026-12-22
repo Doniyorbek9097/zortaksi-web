@@ -114,6 +114,7 @@ const onCancel = () => {
 }
 
 const onConfirm = () => {
+  if (props.loading) return
   emit('confirm')
   if (props.closeOnConfirm) emit('update:modelValue', false)
 }

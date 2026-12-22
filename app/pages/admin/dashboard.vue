@@ -91,13 +91,12 @@
       @maintenance="onServerMaintenance"
     />
 
-    <!-- Auto e'lon statistika -->
+    <!-- Auto e'lon (qisqa) -->
     <AdminSectionCard
       v-if="driverPosts || postKeyStats"
-      title="Auto e'lon statistika"
+      title="Auto e'lon"
       icon="fa-solid fa-bullhorn"
       icon-tone="amber"
-      header-subtitle="Kampaniyalar va e'lon tariflari"
     >
       <template #action>
         <button
@@ -109,107 +108,50 @@
         </button>
       </template>
 
-      <div class="p-2.5 space-y-3">
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+      <div class="p-2.5 space-y-2">
+        <div class="grid grid-cols-3 gap-1.5">
           <AdminStatChip
             :value="driverPosts?.activeCampaigns ?? 0"
-            label="Faol kampaniya"
+            label="Faol"
             icon="fa-solid fa-play"
             tone="green"
           />
           <AdminStatChip
-            :value="driverPosts?.pausedCampaigns ?? 0"
-            label="Pauza"
-            icon="fa-solid fa-pause"
-            tone="amber"
-          />
-          <AdminStatChip
             :value="driverPosts?.estimatedSendsPerDay ?? 0"
-            label="Taxminiy yub/kun"
+            label="Yub/kun"
             icon="fa-solid fa-paper-plane"
             tone="sky"
           />
           <AdminStatChip
-            :value="driverPosts?.uniqueDrivers ?? 0"
-            label="Haydovchi (e'lon)"
-            icon="fa-solid fa-users"
-            tone="violet"
-          />
-          <AdminStatChip
             :value="postKeyStats?.activePostTariffDrivers ?? 0"
-            label="Faol e'lon tarifi"
+            label="E'lon tarif"
             icon="fa-solid fa-tags"
             tone="violet"
-          />
-          <AdminStatChip
-            :value="postTariffMonthAmount"
-            label="E'lon tarif (oy)"
-            icon="fa-solid fa-coins"
-            tone="rose"
           />
         </div>
 
         <div
           v-if="driverPosts"
-          class="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/40 p-2"
+          class="grid grid-cols-3 gap-1 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/40 px-2 py-1.5"
         >
           <div class="text-center">
-            <p class="text-[13px] font-black tabular-nums text-slate-800 dark:text-slate-100">
+            <p class="text-[12px] font-black tabular-nums text-slate-800 dark:text-slate-100">
               {{ formatStat(driverPosts.totalLastSent) }}
             </p>
-            <p class="text-[8px] font-bold text-slate-400 uppercase">Yuborilgan</p>
+            <p class="text-[7px] font-bold text-slate-400 uppercase">Yuborilgan</p>
           </div>
           <div class="text-center border-x border-slate-200/80 dark:border-slate-800">
-            <p class="text-[13px] font-black tabular-nums text-emerald-600">
+            <p class="text-[12px] font-black tabular-nums text-emerald-600">
               {{ formatStat(driverPosts.totalLastCharged) }}
             </p>
-            <p class="text-[8px] font-bold text-slate-400 uppercase">Hisoblangan</p>
+            <p class="text-[7px] font-bold text-slate-400 uppercase">Hisob</p>
           </div>
           <div class="text-center">
-            <p class="text-[13px] font-black tabular-nums text-red-500">
+            <p class="text-[12px] font-black tabular-nums text-red-500">
               {{ formatStat(driverPosts.totalLastFailed) }}
             </p>
-            <p class="text-[8px] font-bold text-slate-400 uppercase">Xato</p>
+            <p class="text-[7px] font-bold text-slate-400 uppercase">Xato</p>
           </div>
-        </div>
-
-        <div v-if="driverPosts?.topDrivers?.length" class="space-y-1.5">
-          <p class="text-[9px] font-black uppercase tracking-wide text-slate-400 px-0.5">
-            Eng faol (yuborish/kun)
-          </p>
-          <div
-            v-for="row in driverPosts.topDrivers.slice(0, 5)"
-            :key="row.userId"
-            class="flex items-center gap-2 text-[11px] rounded-lg px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800"
-          >
-            <img
-              v-if="driverAvatar(row.owner)"
-              :src="driverAvatar(row.owner)"
-              alt=""
-              class="w-6 h-6 rounded-full object-cover shrink-0 bg-slate-200"
-              @error="brokenDriverAvatars.add(row.userId)"
-            >
-            <span
-              v-else
-              class="w-6 h-6 rounded-full shrink-0 bg-violet-100 text-violet-600 flex items-center justify-center text-[9px] font-black"
-            >
-              {{ row.owner.name.charAt(0) || '?' }}
-          </span>
-            <span class="font-bold text-slate-700 dark:text-slate-200 truncate flex-1 min-w-0">
-              {{ row.owner.name }}
-          </span>
-            <span class="font-black text-violet-600 tabular-nums shrink-0">{{ row.sendsPerDay }}/kun</span>
-          </div>
-        </div>
-
-        <div class="pt-1 border-t border-slate-100 dark:border-slate-800">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <p class="text-[11px] font-black text-slate-700 dark:text-slate-200">
-              E'lon tarif sotuvlari
-            </p>
-            <AdminSegmentTabs v-model="postTariffTab" :tabs="tariffTabs" />
-          </div>
-          <AdminTariffRankGrid :items="postTariffStatsItems" />
         </div>
       </div>
     </AdminSectionCard>
@@ -368,13 +310,6 @@ definePageMeta({ layout: 'admin' })
 
 const store = useAdminDashboardStore()
 const authStore = useAuthStore()
-const { avatarUrl } = useMediaUrl()
-const brokenDriverAvatars = ref<Set<string>>(new Set())
-
-const driverAvatar = (owner: { avatar?: string; userId: string }) => {
-  if (brokenDriverAvatars.value.has(owner.userId)) return undefined
-  return avatarUrl(owner.avatar, owner.userId)
-}
 
 const firstName = computed(() => authStore.user?.firstName || 'Admin')
 const { liveDateTimeLabel, greeting, isNight } = useLiveDateTime()
@@ -391,17 +326,11 @@ const {
   heroStats,
   chipStats,
   tariffTab,
-  postTariffTab,
   tariffTabs,
   tariffStatsItems,
-  postTariffStatsItems,
 } = useAdminDashboardStats(store)
 
 const formatStat = (n?: number) => (n ?? 0).toLocaleString('ru-RU')
-
-const postTariffMonthAmount = computed(
-  () => postKeyStats.value?.monthIncome?.amount ?? 0,
-)
 
 const {
   chartTab,
@@ -469,13 +398,13 @@ const onPaymentChannelResetCancel = () => {
 
 const onPaymentChannelResetConfirm = async () => {
   const channel = paymentResetPending.value
-  if (!channel) return
+  if (!channel || store.resettingChannel) return
   try {
     await store.resetPaymentChannel(channel)
     paymentResetDialogOpen.value = false
     paymentResetPending.value = null
   } catch {
-    /* */
+    /* xato store.error da */
   }
 }
 
