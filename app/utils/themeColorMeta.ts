@@ -15,20 +15,37 @@ export function applyDeviceStatusBarChrome(): void {
 const THEME_META_ID = 'zt-theme-color-meta'
 const IOS_STATUS_ID = 'zt-ios-status-meta'
 
-export function replaceThemeColorMeta(color: string): void {
-  if (!import.meta.client) return
-  document.querySelectorAll('meta[name="theme-color"][media]').forEach((node) => node.remove())
-  document.querySelectorAll('meta[name="theme-color"]').forEach((node) => {
-    if (node.id !== THEME_META_ID) node.remove()
-  })
-  let el = document.getElementById(THEME_META_ID) as HTMLMetaElement | null
+const THEME_META_LIGHT_ID = 'zt-theme-color-meta-light'
+const THEME_META_DARK_ID = 'zt-theme-color-meta-dark'
+
+function upsertThemeColorMeta(id: string, color: string, media?: string): void {
+  let el = document.getElementById(id) as HTMLMetaElement | null
   if (!el) {
     el = document.createElement('meta')
-    el.id = THEME_META_ID
+    el.id = id
     el.name = 'theme-color'
     document.head.prepend(el)
   }
+  if (media) el.setAttribute('media', media)
+  else el.removeAttribute('media')
   el.content = color
+}
+
+export function replaceThemeColorMeta(color: string): void {
+  if (!import.meta.client) return
+  document.querySelectorAll('meta[name="theme-color"]').forEach((node) => {
+    const id = node.id
+    if (
+      id !== THEME_META_ID &&
+      id !== THEME_META_LIGHT_ID &&
+      id !== THEME_META_DARK_ID
+    ) {
+      node.remove()
+    }
+  })
+  upsertThemeColorMeta(THEME_META_ID, color)
+  upsertThemeColorMeta(THEME_META_LIGHT_ID, STATUS_BAR_CHROME.light, '(prefers-color-scheme: light)')
+  upsertThemeColorMeta(THEME_META_DARK_ID, STATUS_BAR_CHROME.dark, '(prefers-color-scheme: dark)')
 }
 
 export function replaceColorSchemeMeta(mode: ThemeName): void {

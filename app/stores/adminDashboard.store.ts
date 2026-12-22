@@ -92,6 +92,7 @@ export interface DashboardDriverPostDriver {
 export interface DashboardDriverPostsSummary {
   totalCampaigns: number
   activeCampaigns: number
+  activePostDrivers?: number
   pausedCampaigns: number
   activeGroupSlots?: number
   estimatedSendsPerDay: number

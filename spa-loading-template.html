@@ -1,0 +1,29 @@
+<!-- Nuxt hydration oldidan (client navigatsiya) — theme-boot bilan bir xil cookie tizimi -->
+<div
+  id="nuxt-spa-loading"
+  class="nuxt-spa-loading fixed inset-0 z-[99999] flex flex-col items-center justify-center gap-4"
+  role="status"
+  aria-live="polite"
+  aria-label="Yuklanmoqda"
+>
+  <div class="nuxt-spa-loading__logo"><span class="nuxt-spa-loading__icon" aria-hidden="true">🚕</span></div>
+  <p class="nuxt-spa-loading__title">ZorTaksi</p>
+  <div class="nuxt-spa-loading__dots" aria-hidden="true"><span></span><span></span><span></span></div>
+</div>
+<style>
+  #nuxt-spa-loading.nuxt-spa-loading{background:#f8fafc;color:#0f172a}
+  #nuxt-spa-loading .nuxt-spa-loading__title{margin:0;font:800 .875rem/1.2 system-ui,sans-serif;letter-spacing:.04em}
+  #nuxt-spa-loading .nuxt-spa-loading__logo{width:4rem;height:4rem;border-radius:1rem;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0ea5e9,#4f46e5);box-shadow:0 12px 32px rgb(14 165 233/.35)}
+  #nuxt-spa-loading .nuxt-spa-loading__icon{font-size:1.75rem}
+  #nuxt-spa-loading .nuxt-spa-loading__dots{display:flex;gap:.35rem}
+  #nuxt-spa-loading .nuxt-spa-loading__dots span{width:.5rem;height:.5rem;border-radius:9999px;background:#0ea5e9;animation:zt-spa-bounce 1s ease-in-out infinite}
+  #nuxt-spa-loading .nuxt-spa-loading__dots span:nth-child(2){animation-delay:.14s}
+  #nuxt-spa-loading .nuxt-spa-loading__dots span:nth-child(3){animation-delay:.28s}
+  @keyframes zt-spa-bounce{0%,80%,100%{transform:translateY(0);opacity:.55}40%{transform:translateY(-5px);opacity:1}}
+  html.dark #nuxt-spa-loading.nuxt-spa-loading,#nuxt-spa-loading.nuxt-spa-loading--dark{background:#020617;color:#f8fafc}
+  html.dark #nuxt-spa-loading .nuxt-spa-loading__dots span,#nuxt-spa-loading.nuxt-spa-loading--dark .nuxt-spa-loading__dots span{background:#38bdf8}
+  #nuxt-spa-loading.nuxt-spa-loading--light{background:#f8fafc;color:#0f172a}
+</style>
+<script>
+;(function(){try{var el=document.getElementById('nuxt-spa-loading');if(!el)return;var m=document.cookie.match(/(?:^|;\\s*)zt-theme=([^;]+)/);var p=m?decodeURIComponent(m[1]).trim():'system';var sys=window.matchMedia('(prefers-color-scheme: dark)').matches;var d=p==='dark'||(p==='system'&&sys);if(p==='light')d=false;if(d)el.classList.add('nuxt-spa-loading--dark');else el.classList.add('nuxt-spa-loading--light')}catch(e){}})();
+</script>

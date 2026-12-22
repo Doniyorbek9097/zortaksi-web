@@ -91,71 +91,6 @@
       @maintenance="onServerMaintenance"
     />
 
-    <!-- Auto e'lon (qisqa) -->
-    <AdminSectionCard
-      v-if="driverPosts || postKeyStats"
-      title="Auto e'lon"
-      icon="fa-solid fa-bullhorn"
-      icon-tone="amber"
-    >
-      <template #action>
-        <button
-          type="button"
-          class="text-[10px] font-black uppercase tracking-wide text-amber-600 dark:text-amber-400 px-2 py-1 rounded-lg border border-amber-200/70 dark:border-amber-800/50 active:scale-95"
-          @click="navigateTo('/admin/driver-posts')"
-        >
-          Batafsil
-        </button>
-      </template>
-
-      <div class="p-2.5 space-y-2">
-        <div class="grid grid-cols-3 gap-1.5">
-          <AdminStatChip
-            :value="driverPosts?.activeCampaigns ?? 0"
-            label="Faol"
-            icon="fa-solid fa-play"
-            tone="green"
-          />
-          <AdminStatChip
-            :value="driverPosts?.estimatedSendsPerDay ?? 0"
-            label="Yub/kun"
-            icon="fa-solid fa-paper-plane"
-            tone="sky"
-          />
-          <AdminStatChip
-            :value="postKeyStats?.activePostTariffDrivers ?? 0"
-            label="E'lon tarif"
-            icon="fa-solid fa-tags"
-            tone="violet"
-          />
-        </div>
-
-        <div
-          v-if="driverPosts"
-          class="grid grid-cols-3 gap-1 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/40 px-2 py-1.5"
-        >
-          <div class="text-center">
-            <p class="text-[12px] font-black tabular-nums text-slate-800 dark:text-slate-100">
-              {{ formatStat(driverPosts.totalLastSent) }}
-            </p>
-            <p class="text-[7px] font-bold text-slate-400 uppercase">Yuborilgan</p>
-          </div>
-          <div class="text-center border-x border-slate-200/80 dark:border-slate-800">
-            <p class="text-[12px] font-black tabular-nums text-emerald-600">
-              {{ formatStat(driverPosts.totalLastCharged) }}
-            </p>
-            <p class="text-[7px] font-bold text-slate-400 uppercase">Hisob</p>
-          </div>
-          <div class="text-center">
-            <p class="text-[12px] font-black tabular-nums text-red-500">
-              {{ formatStat(driverPosts.totalLastFailed) }}
-            </p>
-            <p class="text-[7px] font-bold text-slate-400 uppercase">Xato</p>
-          </div>
-        </div>
-      </div>
-    </AdminSectionCard>
-
     <!-- Jonli statistika -->
     <section
       class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden"
@@ -191,11 +126,10 @@
 
         <div v-else class="grid grid-cols-2 gap-1.5">
           <AdminStatHero
-            :value="heroStats.orders"
-            label="Buyurtma (bugun)"
-            icon="fa-solid fa-clipboard-list"
-            tone="sky"
-            :change="growth?.ordersTodayDelta"
+            :value="heroStats.activeAutoPostDrivers"
+            label="Faol auto e'lon tarqatuvchi"
+            icon="fa-solid fa-bullhorn"
+            tone="amber"
           />
           <AdminStatHero
             :value="heroStats.active"
@@ -319,8 +253,6 @@ const {
   todayIncome,
   weekIncome,
   growth,
-  driverPosts,
-  postKeyStats,
   regionIncomeChart,
   navItems,
   heroStats,
@@ -329,8 +261,6 @@ const {
   tariffTabs,
   tariffStatsItems,
 } = useAdminDashboardStats(store)
-
-const formatStat = (n?: number) => (n ?? 0).toLocaleString('ru-RU')
 
 const {
   chartTab,

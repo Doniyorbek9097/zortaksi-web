@@ -16,7 +16,7 @@
           v-for="item in FORMAT_ACTION_ITEMS"
           :key="item.id"
           type="button"
-          class="tg-toolbar-btn"
+          class="tg-toolbar-btn text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700"
           :title="item.label"
           :aria-label="item.label"
           @pointerdown.prevent="onToolbarPointerDown"
@@ -27,7 +27,7 @@
         <div ref="fontDropdownRef" class="relative ml-0.5">
           <button
             type="button"
-            class="tg-toolbar-btn tg-toolbar-btn--wide gap-1 px-2"
+            class="tg-toolbar-btn tg-toolbar-btn--wide gap-1 px-2 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700"
             aria-haspopup="listbox"
             :aria-expanded="fontDropdownOpen"
             @pointerdown.prevent="onToolbarPointerDown"
@@ -85,7 +85,7 @@
       <div
         v-if="!useNativeTextarea"
         ref="editorRef"
-        class="tg-html-editor w-full min-h-0 flex-1 leading-relaxed overflow-y-auto focus:outline-none [min-height:var(--editor-min-h)]"
+        class="tg-html-editor w-full min-h-0 flex-1 leading-relaxed overflow-y-auto focus:outline-none text-slate-900 dark:text-slate-50 [min-height:var(--editor-min-h)]"
         data-selectable="true"
         :class="[
           compact
@@ -137,7 +137,7 @@
         autocapitalize="sentences"
         spellcheck="true"
         enterkeyhint="done"
-        class="tg-native-textarea w-full min-h-0 flex-1 leading-relaxed resize-y focus:outline-none [min-height:var(--editor-min-h)]"
+        class="tg-native-textarea w-full min-h-0 flex-1 leading-relaxed resize-y focus:outline-none text-slate-900 dark:text-slate-50 placeholder:text-slate-400 dark:placeholder:text-slate-500 [min-height:var(--editor-min-h)]"
         :class="[
           compact
             ? 'px-1 py-2.5 text-[15px] bg-transparent border-0 rounded-none'
@@ -155,7 +155,7 @@
       />
     </div>
 
-    <p v-if="hint && !hideHint" class="px-1 text-[10px] font-semibold text-slate-400 leading-snug">
+    <p v-if="hint && !hideHint" class="px-1 text-[10px] font-semibold text-slate-400 dark:text-slate-500 leading-snug">
       {{ hint }}
     </p>
   </div>
@@ -993,10 +993,9 @@ defineExpose({
   border-radius: 0.375rem;
   font-size: 0.6875rem;
   font-weight: 800;
-  color: rgb(51 65 85);
-  background: rgb(255 255 255 / 0.9);
-  border: 1px solid rgb(226 232 240);
-  transition: background-color 0.15s;
+  border-width: 1px;
+  border-style: solid;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
 .tg-toolbar-btn:active {
@@ -1008,32 +1007,13 @@ defineExpose({
   height: 1.75rem;
 }
 
-:global(.dark) .tg-toolbar-btn {
-  color: rgb(226 232 240);
-  background: rgb(30 41 59);
-  border-color: rgb(51 65 85);
-}
-
-:global(.dark) .tg-toolbar-btn:hover {
-  background: rgb(51 65 85);
-}
-
-.tg-toolbar-btn:hover {
-  background: rgb(241 245 249);
-}
 
 .tg-format-menu {
   -webkit-overflow-scrolling: touch;
 }
 
 .tg-html-editor {
-  color: rgb(15 23 42);
-  caret-color: rgb(15 23 42);
-}
-
-:global(.dark) .tg-html-editor {
-  color: rgb(248 250 252);
-  caret-color: rgb(248 250 252);
+  caret-color: currentColor;
 }
 
 .tg-html-editor--static {
@@ -1049,17 +1029,11 @@ defineExpose({
 }
 
 .tg-native-textarea {
-  color: rgb(15 23 42);
-  caret-color: rgb(15 23 42);
+  caret-color: currentColor;
   -webkit-touch-callout: default;
   -webkit-user-select: text;
   user-select: text;
   touch-action: auto;
-}
-
-:global(.dark) .tg-native-textarea {
-  color: rgb(248 250 252);
-  caret-color: rgb(248 250 252);
 }
 
 .tg-html-editor--in-app {
@@ -1073,6 +1047,10 @@ defineExpose({
   content: attr(data-placeholder);
   color: rgb(148 163 184);
   pointer-events: none;
+}
+
+:global(.dark) .tg-html-editor:empty::before {
+  color: rgb(100 116 139);
 }
 
 .tg-html-editor :deep(b),

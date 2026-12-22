@@ -107,8 +107,11 @@ export function isLightChromeColor(hex: string): boolean {
   return hexLuminance(hex) > 0.6
 }
 
-/** `light dark` — `.dark` klassi va foydalanuvchi/tizim tanlovi */
-export function htmlColorSchemeCss(_mode?: ThemeName): string {
+/** Brauzer: ikkala rejim; PWA: Android/iOS tizim paneli uchun aniq `dark`/`light` */
+export function htmlColorSchemeCss(mode?: ThemeName): string {
+  if (import.meta.client && mode && detectPwaStandaloneClient()) {
+    return mode === 'dark' ? 'dark' : 'light'
+  }
   return 'light dark'
 }
 

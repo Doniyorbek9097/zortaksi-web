@@ -34,10 +34,10 @@ export function useAdminDashboardStats(store: Store) {
       { title: 'Tariflar', icon: 'fa-solid fa-tags', tone: 'violet' as const, to: '/admin/tariffs' },
       { title: 'Bot guruhlari', icon: 'fa-solid fa-bullhorn', tone: 'rose' as const, to: '/admin/bot-groups' },
       {
-        title: 'Polling tinglovchilar',
-        icon: 'fa-solid fa-rotate',
-        tone: 'sky' as const,
-        to: '/admin/polling-listeners',
+        title: "E'lonlar",
+        icon: 'fa-solid fa-bullhorn',
+        tone: 'amber' as const,
+        to: '/admin/driver-posts',
       },
       { title: 'Bloklanganlar', icon: 'fa-solid fa-ban', tone: 'rose' as const, to: '/admin/blocked' },
     ]
@@ -61,8 +61,9 @@ export function useAdminDashboardStats(store: Store) {
   const heroStats = computed(() => {
     const s = store.data?.keyStats
     const p = store.data?.platform
+    const posts = store.data?.driverPosts
     return {
-      orders: pickNumber(s?.ordersToday, p?.ordersToday),
+      activeAutoPostDrivers: pickNumber(posts?.activePostDrivers),
       active: pickNumber(s?.activeDrivers, p?.activeDrivers),
     }
   })
