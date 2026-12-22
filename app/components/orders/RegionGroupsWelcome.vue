@@ -1,16 +1,9 @@
 <template>
-  <Teleport to="body">
-    <Transition name="fp-fade">
-      <div
-        v-if="open && groups"
-        class="fixed inset-0 flex items-end justify-center md:items-center bg-black/40 dark:bg-black/70 backdrop-blur-sm p-0 md:p-4 z-[10000]"
-      >
-        <Transition name="fp-sheet" appear>
-          <div
-            v-if="open && groups"
-            class="w-full md:max-w-md max-h-[min(85vh,720px)] flex flex-col rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
-            @click.stop
-          >
+  <BaseOverlayDialog v-model="sheetOpen" history-key="ztRegionWelcome" elevated @close="close">
+    <div
+      v-if="groups"
+      class="w-full md:max-w-md max-h-[min(85vh,720px)] flex flex-col rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden md:m-4"
+    >
             <div class="shrink-0 p-4 pb-2.5 border-b border-slate-100 dark:border-slate-800">
               <div class="flex items-center gap-2 px-0.5">
                 <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center shrink-0">
@@ -136,11 +129,8 @@
               </button>
               <p v-if="error" class="text-center text-[11px] font-bold text-red-500 mt-2">{{ error }}</p>
             </div>
-          </div>
-        </Transition>
-      </div>
-    </Transition>
-  </Teleport>
+    </div>
+  </BaseOverlayDialog>
 </template>
 
 <script setup lang="ts">
@@ -153,6 +143,13 @@ const {
   joinPrivateGroup,
   close,
 } = useRegionGroupsWelcome()
+
+const sheetOpen = computed({
+  get: () => open.value && !!groups.value,
+  set: (v: boolean) => {
+    if (!v) close()
+  },
+})
 
 const headerTitle = computed(() => {
   const g = groups.value
@@ -172,13 +169,3 @@ const headerSubtitle = computed(() => {
 })
 </script>
 
-<style scoped>
-.fp-fade-enter-active,
-.fp-fade-leave-active { transition: opacity 0.2s ease; }
-.fp-fade-enter-from,
-.fp-fade-leave-to { opacity: 0; }
-.fp-sheet-enter-active,
-.fp-sheet-leave-active { transition: transform 0.25s ease, opacity 0.2s ease; }
-.fp-sheet-enter-from,
-.fp-sheet-leave-to { transform: translateY(16px); opacity: 0; }
-</style>

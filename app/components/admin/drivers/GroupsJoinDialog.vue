@@ -1,16 +1,8 @@
 <template>
-  <Teleport to="body">
-    <Transition name="cd-fade">
-      <div
-        v-if="modelValue"
-        class="fixed inset-0 z-[9999] flex items-end justify-center md:items-center bg-black/40 dark:bg-black/70 backdrop-blur-sm"
-        @click.self="close"
-      >
-        <Transition name="cd-sheet" appear>
-          <div
-            v-if="modelValue"
-            class="w-full md:max-w-lg max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 md:p-6"
-          >
+  <BaseOverlayDialog v-model="open" history-key="ztAdminGroupsJoin" @close="close">
+    <div
+      class="w-full md:max-w-lg max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 md:p-6"
+    >
             <div class="flex items-start justify-between gap-3">
               <div>
                 <h3 class="text-lg font-black text-slate-900 dark:text-white">Guruh qo'shish</h3>
@@ -67,11 +59,8 @@
                 Saqlash va qo'shilish
               </button>
             </div>
-          </div>
-        </Transition>
-      </div>
-    </Transition>
-  </Teleport>
+    </div>
+  </BaseOverlayDialog>
 </template>
 
 <script setup lang="ts">
@@ -95,6 +84,11 @@ const busy = ref(false)
 const statusText = ref('')
 const results = ref<JoinResult[]>([])
 let pollTimer: ReturnType<typeof setInterval> | null = null
+
+const open = useDialogOpen(
+  () => props.modelValue,
+  (v) => emit('update:modelValue', v),
+)
 
 const close = () => {
   stopPoll()

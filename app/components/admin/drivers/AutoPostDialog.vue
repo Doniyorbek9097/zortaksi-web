@@ -1,16 +1,8 @@
 <template>
-  <Teleport to="body">
-    <Transition name="cd-fade">
-      <div
-        v-if="modelValue"
-        class="fixed inset-0 z-[10000] flex items-end justify-center md:items-center bg-black/40 dark:bg-black/70 backdrop-blur-sm"
-        @click.self="close"
-      >
-        <Transition name="cd-sheet" appear>
-          <div
-            v-if="modelValue"
-            class="w-full md:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 max-h-[90vh] overflow-y-auto"
-          >
+  <BaseOverlayDialog v-model="open" history-key="ztAdminAutoPost" elevated @close="close">
+    <div
+      class="w-full md:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 max-h-[90vh] overflow-y-auto"
+    >
             <div class="flex items-start justify-between gap-3">
               <div>
                 <h3 class="text-lg font-black text-slate-900 dark:text-white">Avto e'lon</h3>
@@ -73,11 +65,8 @@
                 Saqlash va boshlash
               </button>
             </form>
-          </div>
-        </Transition>
-      </div>
-    </Transition>
-  </Teleport>
+    </div>
+  </BaseOverlayDialog>
 </template>
 
 <script setup lang="ts">
@@ -99,6 +88,11 @@ const text = ref('')
 const intervalMin = ref(DEFAULT_POST_INTERVAL_MIN)
 const loading = ref(false)
 const error = ref('')
+
+const open = useDialogOpen(
+  () => props.modelValue,
+  (v) => emit('update:modelValue', v),
+)
 
 const close = () => emit('update:modelValue', false)
 

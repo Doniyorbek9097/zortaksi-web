@@ -1,16 +1,8 @@
 <template>
-  <Teleport to="body">
-    <Transition name="cd-fade">
-      <div
-        v-if="modelValue"
-        class="fixed inset-0 z-[9999] flex items-end justify-center md:items-center bg-black/40 dark:bg-black/70 backdrop-blur-sm"
-        @click.self="close"
-      >
-        <Transition name="cd-sheet" appear>
-          <div
-            v-if="modelValue"
-            class="w-full md:max-w-lg max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl"
-          >
+  <BaseOverlayDialog v-model="open" history-key="ztAdminListenConfig" @close="close">
+    <div
+      class="w-full md:max-w-lg max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl"
+    >
             <div class="p-5 pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 class="text-lg font-black text-slate-900 dark:text-white">
                 Guruhlarni tinglash
@@ -184,11 +176,8 @@
                 Bekor
               </button>
             </div>
-          </div>
-        </Transition>
-      </div>
-    </Transition>
-  </Teleport>
+    </div>
+  </BaseOverlayDialog>
 </template>
 
 <script setup lang="ts">
@@ -231,6 +220,11 @@ const selectedJoinUrls = computed(() => {
 })
 
 const selectedJoinUrlsText = computed(() => selectedJoinUrls.value.join('\n'))
+
+const open = useDialogOpen(
+  () => props.modelValue,
+  (v) => emit('update:modelValue', v),
+)
 
 const close = () => emit('update:modelValue', false)
 

@@ -1,18 +1,15 @@
 <template>
-  <Teleport to="body">
-    <Transition name="il-fade">
-      <div
-        v-if="modelValue"
-        class="fixed inset-0 z-[9999] flex items-end justify-center md:items-center bg-black/40 dark:bg-black/70 backdrop-blur-sm"
-        @click.self="close"
-      >
-        <Transition name="il-sheet" appear>
-          <div
-            v-if="modelValue"
-            class="w-full md:max-w-sm max-h-[70vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
-            data-no-swipe
-            @pointerdown.stop
-          >
+  <BaseOverlayDialog
+    ref="overlayRef"
+    v-model="modelValue"
+    history-key="ztInterestList"
+    @close="close"
+  >
+    <div
+      class="w-full md:max-w-sm max-h-[70vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+      data-no-swipe
+      @pointerdown.stop
+    >
             <div class="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div class="min-w-0">
                 <h3 class="text-lg font-black text-slate-900 dark:text-white">Mijozga bog'lanishdi</h3>
@@ -110,11 +107,8 @@
                 {{ error }}
               </p>
             </div>
-          </div>
-        </Transition>
-      </div>
-    </Transition>
-  </Teleport>
+    </div>
+  </BaseOverlayDialog>
 </template>
 
 <script setup lang="ts">
@@ -151,7 +145,7 @@ const close = () => {
   opening.value = null
 }
 
-const { disarm } = useHistoryBackClose(modelValue, close, { key: 'ztInterestList' })
+const overlayRef = ref<{ disarm: () => void } | null>(null)
 
 const displayName = (u: IInterestedUser) => {
   if (u.name) return u.name
@@ -184,7 +178,7 @@ const resetOpening = (errMsg?: string) => {
 
 /** navigateTo oldidan — history.back race bo'lmasin */
 const closeForNavigate = () => {
-  disarm()
+  overlayRef.value?.disarm()
   modelValue.value = false
   error.value = ''
   opening.value = null
@@ -193,31 +187,3 @@ const closeForNavigate = () => {
 defineExpose({ resetOpening, close, closeForNavigate })
 </script>
 
-<style scoped>
-.il-fade-enter-active,
-.il-fade-leave-active {
-  transition: opacity 0.2s ease;
-}
-.il-fade-enter-from,
-.il-fade-leave-to {
-  opacity: 0;
-}
-
-.il-sheet-enter-active {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-}
-.il-sheet-leave-active {
-  transition: transform 0.2s ease, opacity 0.15s ease;
-}
-.il-sheet-enter-from,
-.il-sheet-leave-to {
-  opacity: 0;
-  transform: translateY(24px);
-}
-@media (min-width: 768px) {
-  .il-sheet-enter-from,
-  .il-sheet-leave-to {
-    transform: scale(0.96);
-  }
-}
-</style>

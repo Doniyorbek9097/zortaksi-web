@@ -28,19 +28,10 @@
     </div>
   </div>
 
-  <Teleport to="body">
-    <Transition name="fp-fade">
-      <div
-        v-if="openSheet"
-        class="fixed inset-0 flex items-end justify-center md:items-center bg-black/40 dark:bg-black/70 backdrop-blur-sm p-0 md:p-4 z-[10000]"
-        @click.self="openSheet = false"
-      >
-        <Transition name="fp-sheet" appear>
-          <div
-            v-if="openSheet"
-            class="w-full md:max-w-md max-h-[min(85vh,720px)] flex flex-col rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
-            @click.stop
-          >
+  <BaseOverlayDialog v-model="openSheet" history-key="ztRegionSheet" elevated>
+    <div
+      class="w-full md:max-w-md max-h-[min(85vh,720px)] flex flex-col rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden md:m-4"
+    >
             <div class="shrink-0 p-4 pb-2.5 border-b border-slate-100 dark:border-slate-800">
               <div class="flex items-center gap-2 px-0.5">
                 <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 inline-flex items-center justify-center shrink-0">
@@ -95,11 +86,8 @@
               </button>
               <p v-if="error" class="text-center text-[11px] font-bold text-red-500">{{ error }}</p>
             </div>
-          </div>
-        </Transition>
-      </div>
-    </Transition>
-  </Teleport>
+    </div>
+  </BaseOverlayDialog>
 </template>
 
 <script setup lang="ts">
@@ -189,10 +177,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.fp-fade-enter-active,
-.fp-fade-leave-active { transition: opacity 0.2s ease; }
-.fp-fade-enter-from,
-.fp-fade-leave-to { opacity: 0; }
 .fp-sheet-enter-active,
 .fp-sheet-leave-active { transition: transform 0.25s ease, opacity 0.2s ease; }
 .fp-sheet-enter-from,

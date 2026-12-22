@@ -1,16 +1,8 @@
 <template>
-  <Teleport to="body">
-    <Transition name="cd-fade">
-      <div
-        v-if="modelValue"
-        class="fixed inset-0 z-[9999] flex items-end justify-center md:items-center bg-black/40 dark:bg-black/70 backdrop-blur-sm"
-        @click.self="close"
-      >
-        <Transition name="cd-sheet" appear>
-          <div
-            v-if="modelValue"
-            class="w-full md:max-w-sm max-h-[min(88vh,640px)] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl"
-          >
+  <BaseOverlayDialog v-model="open" history-key="ztAdminListFilter" @close="close">
+    <div
+      class="w-full md:max-w-sm max-h-[min(88vh,640px)] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl"
+    >
             <div class="shrink-0 flex items-start justify-between gap-3 p-5 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 class="text-lg font-black text-slate-900 dark:text-white">
@@ -121,11 +113,8 @@
                 Qo'llash
               </button>
             </div>
-          </div>
-        </Transition>
-      </div>
-    </Transition>
-  </Teleport>
+    </div>
+  </BaseOverlayDialog>
 </template>
 
 <script setup lang="ts">
@@ -182,6 +171,11 @@ watch(
     draftRegionSlug.value = props.regionSlug
     void loadRegions()
   },
+)
+
+const open = useDialogOpen(
+  () => props.modelValue,
+  (v) => emit('update:modelValue', v),
 )
 
 const close = () => emit('update:modelValue', false)

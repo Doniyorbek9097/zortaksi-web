@@ -1,16 +1,8 @@
 <template>
-  <Teleport to="body">
-    <Transition name="cd-fade">
-      <div
-        v-if="modelValue"
-        class="fixed inset-0 z-[9999] flex items-end justify-center md:items-center bg-black/40 dark:bg-black/70 backdrop-blur-sm"
-        @click.self="close"
-      >
-        <Transition name="cd-sheet" appear>
-          <div
-            v-if="modelValue"
-            class="w-full md:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 max-h-[90vh] overflow-y-auto"
-          >
+  <BaseOverlayDialog v-model="open" history-key="ztCompose" @close="close">
+    <div
+      class="w-full md:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 max-h-[90vh] overflow-y-auto"
+    >
             <div class="flex items-start justify-between gap-3">
               <div>
                 <h3 class="text-lg font-black text-slate-900 dark:text-white">
@@ -77,11 +69,8 @@
                 {{ isEdit ? 'Saqlash' : 'Saqlash va boshlash' }}
               </button>
             </div>
-          </div>
-        </Transition>
-      </div>
-    </Transition>
-  </Teleport>
+    </div>
+  </BaseOverlayDialog>
 </template>
 
 <script setup lang="ts">
@@ -126,6 +115,11 @@ watch(
   }
 )
 
+const open = useDialogOpen(
+  () => props.modelValue,
+  (v) => emit('update:modelValue', v),
+)
+
 const close = () => emit('update:modelValue', false)
 
 const onSave = () => {
@@ -139,18 +133,4 @@ const onSave = () => {
   })
 }
 
-useHistoryBackClose(() => props.modelValue, close, { key: 'ztCompose' })
 </script>
-
-<style scoped>
-.cd-fade-enter-active,
-.cd-fade-leave-active { transition: opacity 0.2s ease; }
-.cd-fade-enter-from,
-.cd-fade-leave-to { opacity: 0; }
-.cd-sheet-enter-active,
-.cd-sheet-leave-active {
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
-}
-.cd-sheet-enter-from,
-.cd-sheet-leave-to { transform: translateY(100%); opacity: 0; }
-</style>

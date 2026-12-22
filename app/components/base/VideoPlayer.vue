@@ -180,34 +180,13 @@ const open = () => {
 const close = () => {
   isOpen.value = false;
   document.body.style.overflow = "";
-  history.back();
 };
 
-/* ---- BACK bosilganda modal yopish ---- */
-const onBack = () => {
-  if (isOpen.value) {
-    isOpen.value = false;
-    document.body.style.overflow = "";
-  }
-};
+useHistoryBackClose(isOpen, close, { key: "ztVideoPlayer" });
 
-/* ---- PushState + Body scroll lock ---- */
-onMounted(() => {
-  window.addEventListener("popstate", onBack);
-
-  watch(isOpen, (val) => {
-    if (val) {
-      document.body.style.overflow = "hidden";
-      const url = window.location.pathname + window.location.search + window.location.hash;
-      history.pushState(null, "", url);
-    } else {
-      document.body.style.overflow = "";
-    }
-  });
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener("popstate", onBack);
+watch(isOpen, (val) => {
+  if (val) document.body.style.overflow = "hidden";
+  else document.body.style.overflow = "";
 });
 
 /* ------------------------------ */

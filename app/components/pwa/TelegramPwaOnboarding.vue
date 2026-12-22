@@ -88,6 +88,8 @@ const {
 } = useTelegramPwaOnboarding()
 
 const installing = ref(false)
+
+useHistoryBackClose(showPwaInstall, () => dismissPwaInstall(), { key: 'ztPwaInstall' })
 const nuxtApp = useNuxtApp()
 const route = useRoute()
 
