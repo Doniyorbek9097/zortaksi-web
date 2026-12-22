@@ -3,14 +3,13 @@ import {
   maintainFlutterThemeColorStrip,
   notifyFlutterChrome,
   pushFlutterThemeLive,
-  readDomFlutterThemeMode,
 } from '~/utils/flutterChromeBridge'
 import { isFlutterWebView } from '~/utils/appEmbed'
 import { isMainTabHop } from '~/utils/driverTabRoutes'
 import { releaseSessionMediaCache } from '~/composables/useVoiceMedia'
 import { useTheme } from '~/composables/useTheme'
 
-/** Flutter WebView — status bar faqat web tomondan (mavjud APK bridge) */
+/** Flutter WebView — status bar (cheksiz DOM loop yo‘q) */
 export default defineNuxtPlugin((nuxtApp) => {
   if (!import.meta.client || !isFlutterWebView()) return
 
@@ -19,48 +18,18 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   maintainFlutterThemeColorStrip()
 
-  const tryHookBridge = () => installFlutterStatusBarHooks()
-
-  tryHookBridge()
-  const hookTimer = window.setInterval(() => {
-    tryHookBridge()
-    if ((window as Window & { __zortaksiFlutterBridgeHooked?: boolean }).__zortaksiFlutterBridgeHooked) {
-      window.clearInterval(hookTimer)
-    }
-  }, 80)
-  window.setTimeout(() => window.clearInterval(hookTimer), 12_000)
-
-  const syncLive = () => pushFlutterThemeLive(readDomFlutterThemeMode())
+  nuxtApp.hook('app:mounted', () => {
+    installFlutterStatusBarHooks()
+    pushFlutterThemeLive(effectiveTheme.value)
+  })
 
   watch(effectiveTheme, (mode) => pushFlutterThemeLive(mode), { flush: 'post' })
   watch(theme, () => pushFlutterThemeLive(effectiveTheme.value), { flush: 'post' })
-
-  const rootObs = new MutationObserver(() => {
-    tryHookBridge()
-    syncLive()
-  })
-  rootObs.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['class', 'data-zt-theme', 'data-zt-chrome-nav'],
-  })
-
-  nuxtApp.hook('app:mounted', () => {
-    tryHookBridge()
-    syncLive()
-    requestAnimationFrame(syncLive)
-  })
 
   router.afterEach((to, from) => {
     if (isMainTabHop(from.path, to.path)) {
       releaseSessionMediaCache()
     }
-    requestAnimationFrame(() => {
-      tryHookBridge()
-      notifyFlutterChrome(undefined, 0)
-    })
-  })
-
-  nuxtApp.hook('page:finish', () => {
-    requestAnimationFrame(syncLive)
+    requestAnimationFrame(() => notifyFlutterChrome(undefined, 0))
   })
 })

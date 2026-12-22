@@ -97,7 +97,10 @@ export function refreshFlutterChromeFromDom(): void {
 function runFlutterThemeAttempts(payload: FlutterChromePayload, force: boolean): void {
   const attempt = () => {
     if (payload.nav) {
-      document.documentElement.dataset.ztChromeNav = payload.nav
+      const root = document.documentElement
+      if (root.dataset.ztChromeNav !== payload.nav) {
+        root.dataset.ztChromeNav = payload.nav
+      }
     }
     const line = buildThemeLine(payload)
     if (payload.mode || force) {
@@ -108,26 +111,19 @@ function runFlutterThemeAttempts(payload: FlutterChromePayload, force: boolean):
   }
 
   attempt()
-  queueMicrotask(attempt)
-  requestAnimationFrame(() => {
-    attempt()
-    requestAnimationFrame(attempt)
-  })
-  window.setTimeout(attempt, 16)
-  window.setTimeout(attempt, 64)
-  window.setTimeout(attempt, 150)
-  window.setTimeout(attempt, 320)
-  window.setTimeout(attempt, 600)
+  requestAnimationFrame(attempt)
+  window.setTimeout(attempt, 120)
 }
 
-function scheduleFlutterBridgeRetries(payload: FlutterChromePayload, force: boolean): void {
-  const delays = [0, 40, 120, 280, 520, 900]
-  for (const ms of delays) {
-    window.setTimeout(() => {
-      if (!flutterCallHandler()) return
-      runFlutterThemeAttempts(payload, force)
-    }, ms)
-  }
+let bridgeRetryTimer: ReturnType<typeof setTimeout> | null = null
+
+function scheduleSingleBridgeRetry(payload: FlutterChromePayload, force: boolean): void {
+  if (bridgeRetryTimer) return
+  bridgeRetryTimer = window.setTimeout(() => {
+    bridgeRetryTimer = null
+    if (!flutterCallHandler()) return
+    runFlutterThemeAttempts(payload, force)
+  }, 400)
 }
 
 /** Mavzu tugmasi — sahifa almashishsiz darhol status bar */
@@ -140,8 +136,7 @@ export function pushFlutterThemeLive(mode: ThemeName): void {
     nav: TABBAR_CHROME[mode],
   }
   runFlutterThemeAttempts(payload, true)
-  scheduleFlutterBridgeRetries(payload, true)
-  refreshFlutterChromeFromDom()
+  scheduleSingleBridgeRetry(payload, true)
 }
 
 export function readDomFlutterThemeMode(): ThemeName {
@@ -177,18 +172,23 @@ export function installFlutterStatusBarHooks(): void {
     stripFlutterThemeColorMeta()
     delete w.__zortaksiLastTheme
     if (typeof previous === 'function') previous()
-    else pushFlutterThemeLive(readDomFlutterThemeMode())
   }
-
-  stripFlutterThemeColorMeta()
-  pushFlutterThemeLive(readDomFlutterThemeMode())
 }
+
+let flutterMetaStripScheduled = false
 
 export function maintainFlutterThemeColorStrip(): void {
   if (!import.meta.client || !isFlutterWebView()) return
   stripFlutterThemeColorMeta()
-  const obs = new MutationObserver(() => stripFlutterThemeColorMeta())
-  obs.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content', 'name'] })
+  const obs = new MutationObserver(() => {
+    if (flutterMetaStripScheduled) return
+    flutterMetaStripScheduled = true
+    requestAnimationFrame(() => {
+      flutterMetaStripScheduled = false
+      stripFlutterThemeColorMeta()
+    })
+  })
+  obs.observe(document.head, { childList: true, subtree: true })
 }
 
 /** Flutter native status/nav — DOM temasi bilan aniq `mode|status|nav` */
