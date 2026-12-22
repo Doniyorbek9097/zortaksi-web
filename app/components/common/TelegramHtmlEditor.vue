@@ -11,7 +11,6 @@
       <div
         v-if="isStaticToolbar && !useNativeTextarea"
         class="tg-static-toolbar shrink-0 flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-slate-200/90 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80"
-        @mousedown.prevent
       >
         <button
           v-for="item in FORMAT_ACTION_ITEMS"
@@ -20,6 +19,7 @@
           class="tg-toolbar-btn"
           :title="item.label"
           :aria-label="item.label"
+          @pointerdown.prevent="onToolbarPointerDown"
           @click="onStaticToolbarAction(item.id)"
         >
           <span class="text-[11px] font-black leading-none">{{ item.icon }}</span>
@@ -30,6 +30,7 @@
             class="tg-toolbar-btn tg-toolbar-btn--wide gap-1 px-2"
             aria-haspopup="listbox"
             :aria-expanded="fontDropdownOpen"
+            @pointerdown.prevent="onToolbarPointerDown"
             @click="toggleFontDropdown"
           >
             <span class="text-[11px] font-bold">Shrift</span>
@@ -100,7 +101,7 @@
       :style="editorStyle"
       :data-placeholder="placeholder || ''"
       :contenteditable="!disabled && !readonly"
-      spellcheck="false"
+      :spellcheck="isStaticToolbar"
       autocapitalize="off"
       autocomplete="off"
       autocorrect="off"
@@ -343,6 +344,38 @@ let hideMenuTimer: ReturnType<typeof setTimeout> | null = null
 let longPressTimer: ReturnType<typeof setTimeout> | null = null
 const LONG_PRESS_MS = 480
 
+/** Toolbar bosilganda tanlov yo'qolmasin (A — havola va boshqa formatlar) */
+let savedEditorRange: Range | null = null
+
+const saveEditorSelection = () => {
+  const sel = window.getSelection()
+  if (!sel || sel.rangeCount === 0) return
+  const range = sel.getRangeAt(0)
+  if (!editorRef.value?.contains(range.commonAncestorContainer)) return
+  try {
+    savedEditorRange = range.cloneRange()
+  } catch {
+    savedEditorRange = null
+  }
+}
+
+const restoreEditorSelection = (): boolean => {
+  if (!savedEditorRange) return false
+  const sel = window.getSelection()
+  if (!sel) return false
+  try {
+    sel.removeAllRanges()
+    sel.addRange(savedEditorRange)
+    return !sel.getRangeAt(0).collapsed
+  } catch {
+    return false
+  }
+}
+
+const onToolbarPointerDown = () => {
+  saveEditorSelection()
+}
+
 const ZWSP = '\u200B'
 
 const hasTextSelectionInEditor = (): boolean => !!getSelectedTextInEditor().trim()
@@ -395,7 +428,10 @@ const scheduleSelectionMenuUpdate = () => {
 }
 
 const onDocumentSelectionChange = () => {
-  if (isStaticToolbar.value) return
+  if (isStaticToolbar.value) {
+    if (isFocused.value) saveEditorSelection()
+    return
+  }
   if (!isFocused.value) return
   scheduleSelectionMenuUpdate()
 }
@@ -411,11 +447,13 @@ const toggleFontDropdown = () => {
 const onStaticToolbarAction = (id: FormatMenuActionId) => {
   if (!FORMAT_MENU_ACTION_IDS.has(id)) return
   focusEditor()
+  restoreEditorSelection()
   applyFormat(id as TelegramHtmlTag)
 }
 
 const onStaticFontPick = (id: UnicodeFontId) => {
   focusEditor()
+  restoreEditorSelection()
   applyUnicodeFont(id)
   closeFontDropdown()
 }
@@ -489,11 +527,15 @@ const onEditorBlur = () => {
 const onEditorInput = () => {
   syncFromEditor()
   scheduleSelectionMenuUpdate()
+  if (isStaticToolbar.value) saveEditorSelection()
 }
 
 const onPaste = (e: ClipboardEvent) => {
   const pasted = (e.clipboardData?.getData('text/plain') || '').replace(/\r\n/g, '\n')
-  if (!pasted) return
+  if (!pasted) {
+    if (isStaticToolbar.value) return
+    return
+  }
   e.preventDefault()
   if (insertPlainTextAtCaret(pasted)) return
   try {
@@ -627,7 +669,13 @@ const applyUnicodeFont = (fontId: UnicodeFontId) => {
 
 const applyFormat = (tag: TelegramHtmlTag) => {
   focusEditor()
-  if (!hasTextSelectionInEditor()) return
+  restoreEditorSelection()
+  if (!hasTextSelectionInEditor()) {
+    if (tag === 'a') {
+      window.alert?.('Avval matnni belgilang, keyin A tugmasini bosing.')
+    }
+    return
+  }
 
   if (tag === 'a') {
     const url = window.prompt('Havola manzili', 'https://')
@@ -836,6 +884,17 @@ const onEditorKeydown = (e: KeyboardEvent) => {
     return
   }
 
+  if (
+    isStaticToolbar.value &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    FORMAT_KEYS.has(key) &&
+    !getSelectedTextInEditor().trim()
+  ) {
+    return
+  }
+
   if (!e.ctrlKey && !e.metaKey && !e.altKey && FORMAT_KEYS.has(key) && getSelectedTextInEditor().trim()) {
     e.preventDefault()
     e.stopPropagation()
@@ -981,7 +1040,12 @@ defineExpose({
   -webkit-touch-callout: default;
   -webkit-user-select: text;
   user-select: text;
-  touch-action: auto;
+  touch-action: manipulation;
+  cursor: text;
+}
+
+.tg-static-toolbar .tg-toolbar-btn {
+  touch-action: manipulation;
 }
 
 .tg-native-textarea {
