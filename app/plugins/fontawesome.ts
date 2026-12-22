@@ -88,6 +88,7 @@ import {
   faBagShopping,
   faVolumeHigh,
   faVolumeXmark,
+  faGripVertical,
 } from '@fortawesome/free-solid-svg-icons'
 
 config.autoAddCss = false
@@ -180,6 +181,7 @@ library.add(
   faBagShopping,
   faVolumeHigh,
   faVolumeXmark,
+  faGripVertical,
 )
 
 export default defineNuxtPlugin((nuxtApp) => {

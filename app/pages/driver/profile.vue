@@ -40,20 +40,11 @@
       :badge="`${accountStore.accounts.length}/${accountStore.maxAccounts}`"
       no-padding
     >
-      <div class="divide-y divide-slate-100 dark:divide-slate-800">
-        <ProfileAccountItem
-          v-for="acc in accountStore.accounts"
-          :key="acc.userId"
-          :name="accName(acc)"
-          :phone="`+${acc.phoneNumber}`"
-          :avatar="acc.avatar"
-          :user-id="acc.userId"
-          :active="String(acc.userId) === String(accountStore.activeUserId || '')"
-          :disabled="accountStore.switching"
-          @select="onSelectAccount(acc)"
-          @delete="requestDeleteAccount(acc)"
-        />
-      </div>
+      <ProfileAccountList
+        :disabled="accountStore.switching"
+        @select="onSelectAccount"
+        @delete="requestDeleteAccount"
+      />
       <p
         v-if="switchError && accountStore.accounts.length"
         class="mx-3 mb-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 text-[12px] font-bold text-center"

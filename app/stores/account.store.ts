@@ -46,6 +46,18 @@ export const useAccountStore = defineStore('account', () => {
     } catch { /* */ }
   }
 
+  const moveAccount = (fromIndex: number, toIndex: number) => {
+    if (!import.meta.client) return
+    if (fromIndex === toIndex) return
+    const len = accounts.value.length
+    if (fromIndex < 0 || toIndex < 0 || fromIndex >= len || toIndex >= len) return
+    const next = [...accounts.value]
+    const [item] = next.splice(fromIndex, 1)
+    next.splice(toIndex, 0, item)
+    accounts.value = next
+    persist()
+  }
+
   const load = () => {
     if (!import.meta.client) return
     try {
@@ -477,6 +489,7 @@ export const useAccountStore = defineStore('account', () => {
     verifyPassword,
     switchAccount,
     removeAccount,
+    moveAccount,
     logoutActiveAccount,
     completeMigration,
   }

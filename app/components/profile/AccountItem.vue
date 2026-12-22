@@ -13,7 +13,7 @@
     </div>
 
     <div
-      class="relative z-10 flex items-center gap-3 px-4 py-3 transition-colors will-change-transform"
+      class="relative z-10 flex items-center gap-2 sm:gap-3 pl-2 pr-4 py-3 transition-colors will-change-transform"
       :class="[
         active ? 'bg-emerald-500/5' : 'active:bg-slate-50 dark:active:bg-slate-800/40',
         dragging ? '' : 'transition-transform duration-200',
@@ -24,6 +24,15 @@
       @pointerup="onPointerUp"
       @pointercancel="onPointerUp"
     >
+      <button
+        v-if="reorderable"
+        type="button"
+        class="shrink-0 w-8 h-10 flex items-center justify-center rounded-lg text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 touch-none cursor-grab active:cursor-grabbing"
+        aria-label="Hisob tartibini o'zgartirish"
+        @pointerdown.stop.prevent="emit('reorder-start', $event)"
+      >
+        <font-awesome-icon icon="fa-solid fa-grip-vertical" class="text-sm" />
+      </button>
       <button
         type="button"
         class="flex items-center gap-3 flex-1 min-w-0 text-left touch-manipulation py-0.5 disabled:opacity-50"
@@ -57,13 +66,15 @@ interface Props {
   userId?: string
   active?: boolean
   disabled?: boolean
+  reorderable?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   disabled: false,
+  reorderable: false,
 })
 
-const emit = defineEmits<{ select: []; delete: [] }>()
+const emit = defineEmits<{ select: []; delete: []; 'reorder-start': [event: PointerEvent] }>()
 
 const {
   translateX,
