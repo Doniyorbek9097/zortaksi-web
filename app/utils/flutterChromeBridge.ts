@@ -152,6 +152,45 @@ export function readDomFlutterThemeMode(): ThemeName {
     : 'light'
 }
 
+/** Flutter inject bridge — meta tozalash va qayta yuborish (APK o‘zgarmasdan) */
+export function installFlutterStatusBarHooks(): void {
+  if (!import.meta.client || !isFlutterWebView()) return
+
+  const w = window as Window & {
+    __zortaksiFlutterBridgeHooked?: boolean
+    __zortaksiNotifyFlutterChrome?: () => void
+    __zortaksiLastTheme?: string
+  }
+
+  if (w.__zortaksiFlutterBridgeHooked) return
+
+  const hasBridge =
+    typeof w.__zortaksiNotifyFlutterChrome === 'function' ||
+    Boolean(flutterCallHandler())
+
+  if (!hasBridge) return
+
+  w.__zortaksiFlutterBridgeHooked = true
+
+  const previous = w.__zortaksiNotifyFlutterChrome
+  w.__zortaksiNotifyFlutterChrome = () => {
+    stripFlutterThemeColorMeta()
+    delete w.__zortaksiLastTheme
+    if (typeof previous === 'function') previous()
+    else pushFlutterThemeLive(readDomFlutterThemeMode())
+  }
+
+  stripFlutterThemeColorMeta()
+  pushFlutterThemeLive(readDomFlutterThemeMode())
+}
+
+export function maintainFlutterThemeColorStrip(): void {
+  if (!import.meta.client || !isFlutterWebView()) return
+  stripFlutterThemeColorMeta()
+  const obs = new MutationObserver(() => stripFlutterThemeColorMeta())
+  obs.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content', 'name'] })
+}
+
 /** Flutter native status/nav — DOM temasi bilan aniq `mode|status|nav` */
 export function notifyFlutterChrome(payload?: FlutterChromePayload, debounceMs = 0): void {
   if (!import.meta.client || !isFlutterWebView()) return
