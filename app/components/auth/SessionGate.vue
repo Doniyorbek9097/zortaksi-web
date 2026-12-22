@@ -68,7 +68,6 @@ import { isPwaStandalone } from '~/utils/appEmbed'
 import {
   readHostPrefersDark,
   readDevicePrefersDark,
-  pwaIgnoresSystemColorScheme,
 } from '~/utils/themeChrome'
 
 const authStore = useAuthStore()
@@ -95,7 +94,6 @@ const resolveGateTheme = (): ThemeName => {
       | 'light'
       | 'dark'
     if (pref === 'dark' || pref === 'light') return pref
-    if (pwaIgnoresSystemColorScheme()) return 'light'
     return resolveEffectiveThemeName(
       pref,
       readHostPrefersDark() || readDevicePrefersDark(),

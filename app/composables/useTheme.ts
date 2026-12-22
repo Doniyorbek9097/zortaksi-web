@@ -6,7 +6,7 @@ import {
   TABBAR_CHROME,
   THEME_CHROME,
   htmlColorSchemeCss,
-  pwaIgnoresSystemColorScheme,
+  pwaSkipsInlinePageBackground,
   readDevicePrefersDark,
   type ThemeName,
   type ThemePreference,
@@ -45,7 +45,7 @@ function hookSystemColorScheme(
   systemDark: Ref<boolean>,
   onChange: () => void,
 ) {
-  if (!import.meta.client || systemMqHooked || pwaIgnoresSystemColorScheme()) return
+  if (!import.meta.client || systemMqHooked) return
   systemMqHooked = true
   const mq = window.matchMedia('(prefers-color-scheme: dark)')
   const sync = () => {
@@ -74,7 +74,7 @@ export function applyBrowserChrome(value: ThemeName) {
 
   root.dataset.ztTheme = value
   root.classList.toggle('dark', value === 'dark')
-  if (pwaIgnoresSystemColorScheme()) {
+  if (pwaSkipsInlinePageBackground()) {
     root.style.backgroundColor = ''
     if (document.body) document.body.style.backgroundColor = ''
   } else {
@@ -121,7 +121,6 @@ export const useTheme = () => {
   const effectiveTheme = computed<ThemeName>(() => {
     const pref = theme.value
     if (pref === 'dark' || pref === 'light') return pref
-    if (import.meta.client && pwaIgnoresSystemColorScheme()) return 'light'
     const sysDark = import.meta.client
       ? readDevicePrefersDark()
       : systemPrefersDarkState.value
@@ -150,20 +149,18 @@ export const useTheme = () => {
     if (!import.meta.client) return
     syncSystemPrefersDarkState()
     applyRootThemeBootstrap(theme.value)
-    if (!pwaIgnoresSystemColorScheme()) {
-      hookSystemColorScheme(systemPrefersDarkState, () => {
-        if (theme.value === 'system') {
-          applyRootThemeBootstrap('system')
-        }
-        syncChrome()
-      })
-    }
+    hookSystemColorScheme(systemPrefersDarkState, () => {
+      if (theme.value === 'system') {
+        applyRootThemeBootstrap('system')
+      }
+      syncChrome()
+    })
     syncChrome()
     if (!visibilityChromeBound) {
       visibilityChromeBound = true
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return
-        if (!pwaIgnoresSystemColorScheme() && theme.value === 'system') {
+        if (theme.value === 'system') {
           systemPrefersDarkState.value = systemPrefersDark()
           applyRootThemeBootstrap('system')
         }

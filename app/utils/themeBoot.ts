@@ -2,7 +2,7 @@ import {
   PWA_SPLASH_BACKGROUND,
   THEME_CHROME,
   htmlColorSchemeCss,
-  pwaIgnoresSystemColorScheme,
+  pwaSkipsInlinePageBackground,
   readDevicePrefersDark,
   readHostPrefersDark,
   type ThemeName,
@@ -29,7 +29,6 @@ export function resolveEffectiveThemeName(
 ): ThemeName {
   if (pref === 'dark') return 'dark'
   if (pref === 'light') return 'light'
-  if (import.meta.client && pwaIgnoresSystemColorScheme()) return 'light'
   const system =
     systemDark ??
     (import.meta.client ? readHostPrefersDark() || readDevicePrefersDark() : false)
@@ -45,7 +44,7 @@ export function applyRootThemeBootstrap(pref?: ThemePreference): ThemeName {
   if (mode === 'dark') root.classList.add('dark')
   else root.classList.remove('dark')
   root.dataset.ztTheme = mode
-  const skipBg = pwaIgnoresSystemColorScheme()
+  const skipBg = pwaSkipsInlinePageBackground()
   if (!skipBg) {
     const bg = THEME_CHROME[mode]
     root.style.backgroundColor = bg

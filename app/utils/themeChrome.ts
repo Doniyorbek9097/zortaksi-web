@@ -48,7 +48,6 @@ export function readHostPrefersDark(): boolean {
 /** Qurilma rejimi; Telegram — faqat haqiqiy Mini App ichida */
 export function readDevicePrefersDark(): boolean {
   if (typeof window === 'undefined') return false
-  if (detectPwaStandaloneClient()) return false
   if (readHostPrefersDark()) return true
   const tgScheme = telegramMiniAppColorScheme()
   if (tgScheme === 'dark') return true
@@ -60,8 +59,8 @@ export function readDevicePrefersDark(): boolean {
   }
 }
 
-/** PWA — faqat cookie (`light`/`dark`); `system` qurilma rejimiga ulanmaydi */
-export function pwaIgnoresSystemColorScheme(): boolean {
+/** PWA — sahifa foni Tailwind/CSS orqali; inline background qo‘yilmaydi */
+export function pwaSkipsInlinePageBackground(): boolean {
   return detectPwaStandaloneClient()
 }
 
