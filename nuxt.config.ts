@@ -124,14 +124,6 @@ export default defineNuxtConfig({
       name: "Zo'r Taksi",
       short_name: 'ZorTaksi',
       description: 'Telegram buyurtmalari — tez kirish',
-      theme_color: [
-        { color: '#f8fafc', media: '(prefers-color-scheme: light)' },
-        { color: '#020617', media: '(prefers-color-scheme: dark)' },
-      ],
-      background_color: [
-        { color: '#f8fafc', media: '(prefers-color-scheme: light)' },
-        { color: '#020617', media: '(prefers-color-scheme: dark)' },
-      ],
       display: 'standalone',
       display_override: ['standalone', 'minimal-ui'],
       orientation: 'portrait',

@@ -73,6 +73,7 @@
         :listen-polling-region-title="d.listenPollingRegionTitle"
         :listen-polling-region-slug="d.listenPollingRegionSlug"
         :stopping-polling="stoppingPollingId === d.id"
+        :clearing-debt="clearingDebtId === d.id"
         :balance="d.balance"
         :tariff-line="d.tariffLine"
         :registered-at="d.registeredAt"
@@ -85,6 +86,7 @@
         @tariff="openTariff(d)"
         @block="onBlock(d)"
         @stop-polling="onStopPolling(d)"
+        @clear-debt="onClearDebt(d)"
         @open="openDriver(d.id)"
       />
 
@@ -157,6 +159,19 @@
     />
 
     <BaseConfirmDialog
+      v-model="clearDebtOpen"
+      title="Qarzni uzish"
+      :message="clearDebtTarget
+        ? `«${clearDebtTarget.name}» ning ${formatDebt(clearDebtTarget.balance)} so'm qarzi uzilsinmi? Balans 0 ga tushadi va haydovchiga xabar yuboriladi.`
+        : ''"
+      confirm-text="Qarzni uzish"
+      cancel-text="Bekor"
+      variant="success"
+      :loading="clearingDebtId !== ''"
+      @confirm="confirmClearDebt"
+    />
+
+    <BaseConfirmDialog
       v-model="blockOpen"
       :title="blockTarget?.active ? 'Bloklash' : 'Blokdan chiqarish'"
       :message="blockTarget
@@ -209,6 +224,9 @@ const success = ref('')
 const stoppingPollingId = ref('')
 const stopPollingOpen = ref(false)
 const stopPollingTarget = ref<DriverRow | null>(null)
+const clearDebtOpen = ref(false)
+const clearDebtTarget = ref<DriverRow | null>(null)
+const clearingDebtId = ref('')
 
 const balanceOpen = ref(false)
 const balanceTarget = ref<DriverRow | null>(null)
@@ -571,6 +589,33 @@ const sendMessages = async (text: string) => {
     }
   } catch (e: any) {
     error.value = e?.response?.data?.message || 'Xabar yuborilmadi'
+  }
+}
+
+const formatDebt = (balance: number) =>
+  Math.abs(Math.round(Number(balance) || 0)).toLocaleString('ru-RU')
+
+const onClearDebt = (d: DriverRow) => {
+  if ((d.balance ?? 0) >= 0 || clearingDebtId.value) return
+  clearDebtTarget.value = d
+  clearDebtOpen.value = true
+}
+
+const confirmClearDebt = async () => {
+  const d = clearDebtTarget.value
+  if (!d || clearingDebtId.value) return
+  error.value = ''
+  success.value = ''
+  clearingDebtId.value = d.id
+  try {
+    await store.clearDebt(d.id)
+    success.value = `${d.name} — qarz uzildi, balans 0`
+    clearDebtOpen.value = false
+    clearDebtTarget.value = null
+  } catch (e: any) {
+    error.value = e?.response?.data?.message || e?.message || 'Qarz uzilmadi'
+  } finally {
+    clearingDebtId.value = ''
   }
 }
 

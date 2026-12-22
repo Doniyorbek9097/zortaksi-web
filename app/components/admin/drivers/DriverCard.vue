@@ -66,7 +66,10 @@
           >
             Polling
           </span>
-          <span class="text-[12px] font-black text-sky-500">
+          <span
+            class="text-[12px] font-black"
+            :class="isDebtor ? 'text-rose-500' : 'text-sky-500'"
+          >
             {{ formattedBalance }} so'm
           </span>
         </div>
@@ -146,6 +149,22 @@
     </div>
 
     <button
+      v-if="isDebtor"
+      type="button"
+      class="mt-2 w-full py-2.5 rounded-xl text-[12px] font-black text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition-all disabled:opacity-50"
+      :disabled="clearingDebt"
+      @click="$emit('clear-debt')"
+    >
+      <font-awesome-icon
+        v-if="clearingDebt"
+        icon="fa-solid fa-spinner"
+        class="animate-spin mr-1"
+      />
+      <font-awesome-icon v-else icon="fa-solid fa-hand-holding-heart" class="mr-1" />
+      Qarzni uzish
+    </button>
+
+    <button
       v-if="listenPollingActive"
       type="button"
       class="mt-2 w-full py-2.5 rounded-xl text-[12px] font-black text-white bg-rose-500 hover:bg-rose-600 active:scale-[0.98] transition-all disabled:opacity-50"
@@ -181,6 +200,7 @@ interface Props {
   registeredAt?: string
   role?: string
   selected?: boolean
+  clearingDebt?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -189,9 +209,12 @@ const props = withDefaults(defineProps<Props>(), {
   listenPollingActive: false,
   listenPollingGroupCount: 0,
   stoppingPolling: false,
+  clearingDebt: false,
   balance: 0,
   selected: false,
 })
+
+const isDebtor = computed(() => (props.balance ?? 0) < 0)
 
 defineEmits<{
   toggle: []
@@ -202,6 +225,7 @@ defineEmits<{
   block: []
   open: []
   'stop-polling': []
+  'clear-debt': []
 }>()
 
 const formattedBalance = computed(() => (props.balance ?? 0).toLocaleString('ru-RU'))

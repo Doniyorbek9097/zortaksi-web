@@ -253,6 +253,22 @@ export const useDriverStore = defineStore('driver', () => {
     }
   }
 
+  const clearDebt = async (userId: string) => {
+    try {
+      isSaving.value = true
+      const response = await useApi(`/drivers/${userId}/clear-debt`, {
+        method: 'POST',
+      })
+      if (response.success) patchLocal(response.data)
+      return response
+    } catch (error) {
+      console.error('ClearDriverDebt error:', error)
+      throw error
+    } finally {
+      isSaving.value = false
+    }
+  }
+
   const adjustBalance = async (userId: string, amount: number) => {
     try {
       isSaving.value = true
@@ -413,6 +429,7 @@ export const useDriverStore = defineStore('driver', () => {
     setListenGroups,
     setListenerDisplayName,
     setBalance,
+    clearDebt,
     adjustBalance,
     assignTariff,
     assignPostTariff,
