@@ -1,4 +1,4 @@
-import { notifyFlutterChrome } from '~/utils/flutterChromeBridge'
+import { pushFlutterThemeLive } from '~/utils/flutterChromeBridge'
 import {
   deviceUiTheme,
   maintainPwaDeviceSystemChrome,
@@ -110,10 +110,7 @@ export function applyBrowserChrome(value: ThemeName) {
   }
 
   if (flutterHostOwnsNativeChrome()) {
-    notifyFlutterChrome(
-      { mode: value, status: statusBarColor, nav: navColor },
-      0,
-    )
+    pushFlutterThemeLive(value)
   }
 }
 

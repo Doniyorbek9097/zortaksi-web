@@ -58,12 +58,12 @@ function buildThemeLine(payload: FlutterChromePayload): string {
   return `${mode}|${status}|${nav}`
 }
 
-function postThemeToFlutter(line: string): void {
+function postThemeToFlutter(line: string, force = false): void {
   const w = window as Window & {
     __zortaksiLastTheme?: string
     flutter_inappwebview?: { callHandler: (name: string, ...args: unknown[]) => void }
   }
-  if (w.__zortaksiLastTheme === line) return
+  if (!force && w.__zortaksiLastTheme === line) return
   const call = w.flutter_inappwebview?.callHandler
   if (!call) return
   try {
@@ -84,27 +84,49 @@ export function refreshFlutterChromeFromDom(): void {
   }
 }
 
+function runFlutterThemeAttempts(payload: FlutterChromePayload, force: boolean): void {
+  const attempt = () => {
+    if (payload.nav) {
+      document.documentElement.dataset.ztChromeNav = payload.nav
+    }
+    const line = buildThemeLine(payload)
+    if (payload.mode || force) {
+      const w = window as Window & { __zortaksiLastTheme?: string }
+      delete w.__zortaksiLastTheme
+    }
+    postThemeToFlutter(line, force || Boolean(payload.mode))
+  }
+
+  attempt()
+  queueMicrotask(attempt)
+  requestAnimationFrame(() => {
+    attempt()
+    requestAnimationFrame(attempt)
+  })
+  window.setTimeout(attempt, 16)
+  window.setTimeout(attempt, 64)
+  window.setTimeout(attempt, 150)
+}
+
+/** Mavzu tugmasi — sahifa almashishsiz darhol status bar */
+export function pushFlutterThemeLive(mode: ThemeName): void {
+  if (!import.meta.client || !isFlutterWebView()) return
+  runFlutterThemeAttempts(
+    {
+      mode,
+      status: STATUS_BAR_CHROME[mode],
+      nav: TABBAR_CHROME[mode],
+    },
+    true,
+  )
+  refreshFlutterChromeFromDom()
+}
+
 /** Flutter native status/nav — DOM temasi bilan aniq `mode|status|nav` */
 export function notifyFlutterChrome(payload?: FlutterChromePayload, debounceMs = 0): void {
   if (!import.meta.client || !isFlutterWebView()) return
 
-  if (payload?.nav) {
-    document.documentElement.dataset.ztChromeNav = payload.nav
-  }
-
-  const line = buildThemeLine(payload ?? {})
-
-  if (payload?.mode) {
-    const w = window as Window & { __zortaksiLastTheme?: string }
-    delete w.__zortaksiLastTheme
-  }
-
-  const flush = () => {
-    postThemeToFlutter(line)
-    requestAnimationFrame(() => postThemeToFlutter(line))
-    window.setTimeout(() => postThemeToFlutter(line), 0)
-    window.setTimeout(() => postThemeToFlutter(line), 120)
-  }
+  const base = payload ?? {}
 
   if (debounceMs <= 0) {
     if (flutterChromeTimer) {
@@ -112,10 +134,11 @@ export function notifyFlutterChrome(payload?: FlutterChromePayload, debounceMs =
       flutterChromeTimer = null
       flutterChromePending = null
     }
-    flush()
+    runFlutterThemeAttempts(base, false)
     return
   }
 
+  const line = buildThemeLine(base)
   flutterChromePending = line
   if (flutterChromeTimer) clearTimeout(flutterChromeTimer)
   flutterChromeTimer = setTimeout(() => {
