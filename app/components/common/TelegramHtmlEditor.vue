@@ -9,7 +9,7 @@
       :class="isStaticToolbar ? 'rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-950 focus-within:ring-2 focus-within:ring-sky-500/40' : ''"
     >
       <div
-        v-if="isStaticToolbar"
+        v-if="isStaticToolbar && !useNativeTextarea"
         class="tg-static-toolbar shrink-0 flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-slate-200/90 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80"
         @mousedown.prevent
       >
@@ -82,8 +82,10 @@
       </div>
 
       <div
+        v-if="!useNativeTextarea"
         ref="editorRef"
         class="tg-html-editor w-full min-h-0 flex-1 leading-relaxed overflow-y-auto focus:outline-none [min-height:var(--editor-min-h)]"
+        data-selectable="true"
         :class="[
           compact
             ? 'px-1 py-2.5 text-[15px] bg-transparent border-0 rounded-none'
@@ -119,6 +121,37 @@
       @touchend.passive="onEditorTouchEnd"
       @touchcancel.passive="clearLongPressTimer"
     />
+
+      <textarea
+        v-else
+        ref="nativeTextareaRef"
+        :value="nativePlainText"
+        :rows="rows"
+        :disabled="disabled"
+        :readonly="readonly"
+        :placeholder="placeholder || ''"
+        :maxlength="maxlength || undefined"
+        data-selectable="true"
+        autocomplete="off"
+        autocapitalize="sentences"
+        spellcheck="true"
+        enterkeyhint="done"
+        class="tg-native-textarea w-full min-h-0 flex-1 leading-relaxed resize-y focus:outline-none [min-height:var(--editor-min-h)]"
+        :class="[
+          compact
+            ? 'px-1 py-2.5 text-[15px] bg-transparent border-0 rounded-none'
+            : isStaticToolbar
+              ? 'px-3.5 py-3 text-sm bg-transparent border-0 rounded-none'
+              : 'px-3.5 py-3 rounded-xl text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-sky-500/40',
+          { 'opacity-60': disabled },
+          editorClass,
+        ]"
+        :style="editorStyle"
+        @input="onNativeTextareaInput"
+        @focus="onEditorFocus"
+        @blur="onEditorBlur"
+        @keydown="emit('keydown', $event)"
+      />
     </div>
 
     <p v-if="hint && !hideHint" class="px-1 text-[10px] font-semibold text-slate-400 leading-snug">
@@ -174,6 +207,8 @@ const props = withDefaults(
     editorClass?: string
     /** Chat: tanlov menyusi; formlar: doimiy toolbar */
     toolbar?: 'selection' | 'static'
+    /** Mobil: telefonning copy/paste/select all menyusi uchun haqiqiy textarea */
+    nativeTextarea?: boolean
   }>(),
   {
     rows: 4,
@@ -184,6 +219,7 @@ const props = withDefaults(
     readonly: false,
     editorClass: '',
     toolbar: undefined,
+    nativeTextarea: false,
   },
 )
 
@@ -205,6 +241,32 @@ const editorStyle = computed(() => {
 const isStaticToolbar = computed(
   () => props.toolbar === 'static' || (props.toolbar !== 'selection' && !props.compact),
 )
+
+const useNativeTextarea = computed(() => !!props.nativeTextarea)
+
+const nativeTextareaRef = ref<HTMLTextAreaElement | null>(null)
+
+const htmlToPlainForNative = (raw: string) =>
+  stripTelegramHtmlForNative(String(raw || ''))
+
+const nativePlainText = computed({
+  get: () => htmlToPlainForNative(modelValue.value),
+  set: (v: string) => {
+    modelValue.value = String(v || '')
+  },
+})
+
+function stripTelegramHtmlForNative(html: string): string {
+  if (!html || !import.meta.client) return String(html || '')
+  const el = document.createElement('div')
+  el.innerHTML = telegramHtmlToEditorHtml(html)
+  return (el.innerText || el.textContent || '').replace(/\u200B/g, '')
+}
+
+const onNativeTextareaInput = (e: Event) => {
+  const v = (e.target as HTMLTextAreaElement).value
+  modelValue.value = v
+}
 
 const rootRef = ref<HTMLDivElement | null>(null)
 const editorRef = ref<HTMLDivElement | null>(null)
@@ -365,6 +427,11 @@ const renderEditorFromModel = (value: string) => {
 }
 
 const syncFromEditor = () => {
+  if (useNativeTextarea.value) {
+    const v = nativeTextareaRef.value?.value ?? nativePlainText.value
+    if (v !== modelValue.value) modelValue.value = v
+    return
+  }
   const el = editorRef.value
   if (!el) return
 
@@ -380,6 +447,7 @@ const syncFromEditor = () => {
 }
 
 const onEditorContextMenu = (e: Event) => {
+  if (isStaticToolbar.value) return
   if (e instanceof MouseEvent && !hasTextSelectionInEditor()) {
     e.preventDefault()
     showFormatMenuAt(e.clientX, e.clientY, 'hold')
@@ -444,6 +512,10 @@ const onPaste = (e: ClipboardEvent) => {
 }
 
 const focusEditor = () => {
+  if (useNativeTextarea.value) {
+    nativeTextareaRef.value?.focus()
+    return
+  }
   editorRef.value?.focus()
 }
 
@@ -708,6 +780,7 @@ const startLongPressMenu = (clientX: number, clientY: number) => {
 }
 
 const onEditorTouchStart = (e: TouchEvent) => {
+  if (isStaticToolbar.value) return
   if (hasTextSelectionInEditor()) return
   const touch = e.touches[0]
   if (!touch) return
@@ -722,6 +795,7 @@ const onEditorTouchEnd = () => {
 }
 
 const onEditorMouseDown = (e: MouseEvent) => {
+  if (isStaticToolbar.value) return
   if (e.button !== 0 || hasTextSelectionInEditor()) return
   clearLongPressTimer()
   const { clientX, clientY } = e
@@ -790,6 +864,13 @@ watch(
   () => modelValue.value,
   (value) => {
     if (isFocused.value) return
+    if (useNativeTextarea.value) {
+      const ta = nativeTextareaRef.value
+      if (ta && ta.value !== String(value || '')) {
+        ta.value = stripTelegramHtmlForNative(String(value || ''))
+      }
+      return
+    }
     const el = editorRef.value
     if (!el) return
     const current = editorHtmlToTelegramHtml(el.innerHTML)
@@ -808,8 +889,11 @@ const detectInAppShell = () => {
 }
 
 onMounted(() => {
-  suppressNativeSelectionChrome.value = detectInAppShell() && !isStaticToolbar.value
-  renderEditorFromModel(modelValue.value)
+  suppressNativeSelectionChrome.value =
+    detectInAppShell() && !isStaticToolbar.value && !useNativeTextarea.value
+  if (!useNativeTextarea.value) {
+    renderEditorFromModel(modelValue.value)
+  }
   document.addEventListener('selectionchange', onDocumentSelectionChange)
   document.addEventListener('mousedown', onDocumentPointerDown)
 })
@@ -832,7 +916,10 @@ const flushModel = (): string => {
 
 defineExpose({
   focus: focusEditor,
-  blur: () => editorRef.value?.blur(),
+  blur: () => {
+    if (useNativeTextarea.value) nativeTextareaRef.value?.blur()
+    else editorRef.value?.blur()
+  },
   flushModel,
 })
 </script>
@@ -894,6 +981,21 @@ defineExpose({
   -webkit-touch-callout: default;
   -webkit-user-select: text;
   user-select: text;
+  touch-action: auto;
+}
+
+.tg-native-textarea {
+  color: rgb(15 23 42);
+  caret-color: rgb(15 23 42);
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: auto;
+}
+
+:global(.dark) .tg-native-textarea {
+  color: rgb(248 250 252);
+  caret-color: rgb(248 250 252);
 }
 
 .tg-html-editor--in-app {

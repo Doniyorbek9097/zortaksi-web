@@ -30,12 +30,15 @@
               </button>
             </div>
 
-            <CommonTelegramHtmlEditor
+            <textarea
               v-model="text"
-              class="mt-4"
-              toolbar="static"
-              :rows="5"
-              hide-hint
+              rows="5"
+              autocomplete="off"
+              autocapitalize="sentences"
+              spellcheck="true"
+              enterkeyhint="done"
+              data-selectable="true"
+              class="mt-4 w-full min-h-[8.5rem] max-h-[45vh] px-3.5 py-3 rounded-xl text-sm font-medium leading-relaxed resize-y text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500/40"
               placeholder="Xabar matnini yozing…"
             />
 
