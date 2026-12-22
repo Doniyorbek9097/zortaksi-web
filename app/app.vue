@@ -14,11 +14,7 @@ import { applyBrowserChrome, THEME_CHROME } from '~/composables/useTheme'
 import { isPwaStandalone } from '~/utils/appEmbed'
 
 const { effectiveTheme, initTheme } = useTheme()
-const systemPrefersDark = useState('zt-system-prefers-dark', () => false)
 const inPwa = computed(() => import.meta.client && isPwaStandalone())
-const pwaDeviceChromeScheme = computed(() =>
-  systemPrefersDark.value ? 'dark' : 'light',
-)
 const { script } = useAppScript()
 
 const chromeColor = computed(() => THEME_CHROME[effectiveTheme.value])
@@ -29,7 +25,7 @@ useHead({
     lang: computed(() => (script.value === 'latin' ? 'uz-Latn' : 'uz-Cyrl')),
     style: computed(() =>
       inPwa.value
-        ? `color-scheme: ${pwaDeviceChromeScheme.value}`
+        ? 'color-scheme: light dark'
         : `color-scheme: light dark; background-color: ${chromeColor.value}`,
     ),
   },

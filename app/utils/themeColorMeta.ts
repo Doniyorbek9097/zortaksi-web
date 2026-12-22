@@ -1,8 +1,6 @@
-import { isAndroidDevice } from '~/utils/devicePlatform'
 import {
   IOS_STATUS_BAR_STYLE,
   STATUS_BAR_CHROME,
-  TABBAR_CHROME,
   flutterHostOwnsNativeChrome,
   pwaNativeChromeFollowsDevice,
   type ThemeName,
@@ -94,64 +92,27 @@ export function replaceIosStatusBarMeta(mode: ThemeName): void {
   el.content = style
 }
 
-/** Android pastki navigatsiya — `light dark` emas, aniq `dark` | `light` */
-function applyPwaDocumentColorScheme(mode: ThemeName): void {
-  document.documentElement.style.colorScheme = mode
-}
-
-/** PWA: status + pastki navigatsiya — faqat qurilma `prefers-color-scheme` (ilova temasi emas) */
-export function syncPwaDeviceSystemChrome(): void {
+/** PWA: status va pastki tizim navigatsiyasi — ilova rang bermaydi, OS default */
+export function releasePwaNativeSystemChrome(): void {
   if (!import.meta.client || !pwaNativeChromeFollowsDevice()) return
 
-  const mode = deviceUiTheme()
-  /** Status bar + pastki tizim paneli (Android WebAPK theme-color) */
-  const color = isAndroidDevice() ? TABBAR_CHROME[mode] : STATUS_BAR_CHROME[mode]
-  applyPwaDocumentColorScheme(mode)
-  replaceThemeColorMeta(color)
-  replaceColorSchemeMeta(mode)
-  replaceIosStatusBarMeta(mode)
+  for (const id of [THEME_META_ID, THEME_META_LIGHT_ID, THEME_META_DARK_ID]) {
+    document.getElementById(id)?.remove()
+  }
+  document.querySelectorAll('meta[name="color-scheme"][data-zt-meta]').forEach((node) => {
+    node.remove()
+  })
+  document.getElementById(IOS_STATUS_ID)?.remove()
+  document.documentElement.style.colorScheme = 'light dark'
 }
 
-function expectedPwaDeviceThemeColor(): string {
-  return STATUS_BAR_CHROME[deviceUiTheme()]
+/** @deprecated — releasePwaNativeSystemChrome */
+export function syncPwaDeviceSystemChrome(): void {
+  releasePwaNativeSystemChrome()
 }
-
-let pwaDeviceChromeObserver: MutationObserver | undefined
 
 export function maintainPwaDeviceSystemChrome(): void {
-  if (!import.meta.client || !pwaNativeChromeFollowsDevice()) return
-
-  const reconcile = () => {
-    const want = expectedPwaDeviceThemeColor()
-    const primary =
-      document.getElementById(THEME_META_ID) ??
-      document.querySelector<HTMLMetaElement>('meta[name="theme-color"]:not([media])')
-    if (!primary || primary.getAttribute('content')?.toLowerCase() !== want.toLowerCase()) {
-      syncPwaDeviceSystemChrome()
-    }
-  }
-
-  syncPwaDeviceSystemChrome()
-
-  if (!pwaDeviceChromeObserver) {
-    pwaDeviceChromeObserver = new MutationObserver(() => reconcile())
-    pwaDeviceChromeObserver.observe(document.head, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['content', 'name'],
-    })
-    try {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-        syncPwaDeviceSystemChrome()
-      })
-    } catch {
-      /* */
-    }
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') syncPwaDeviceSystemChrome()
-    })
-  }
+  releasePwaNativeSystemChrome()
 }
 
 /** @deprecated — maintainPwaDeviceSystemChrome */
@@ -165,7 +126,7 @@ export function scheduleThemeColorRepaint(
   if (!import.meta.client) return
   if (flutterHostOwnsNativeChrome()) return
   if (pwaNativeChromeFollowsDevice()) {
-    syncPwaDeviceSystemChrome()
+    releasePwaNativeSystemChrome()
     return
   }
 

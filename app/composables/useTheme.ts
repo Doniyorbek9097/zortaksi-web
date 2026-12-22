@@ -1,8 +1,7 @@
-import { notifyFlutterChrome } from '~/utils/flutterChromeBridge'
 import {
   maintainPwaDeviceSystemChrome,
+  releasePwaNativeSystemChrome,
   scheduleThemeColorRepaint,
-  syncPwaDeviceSystemChrome,
 } from '~/utils/themeColorMeta'
 import { applyRootThemeBootstrap } from '~/utils/themeBoot'
 import {
@@ -88,9 +87,11 @@ export function applyBrowserChrome(value: ThemeName) {
     if (document.body) document.body.style.backgroundColor = color
   }
 
-  root.style.colorScheme = htmlColorSchemeCss(value)
+  root.style.colorScheme = pwaNativeChromeFollowsDevice()
+    ? 'light dark'
+    : htmlColorSchemeCss(value)
   if (pwaNativeChromeFollowsDevice()) {
-    syncPwaDeviceSystemChrome()
+    releasePwaNativeSystemChrome()
   } else if (!flutterHostOwnsNativeChrome()) {
     scheduleThemeColorRepaint(value, statusBarColor, color)
   }
@@ -106,12 +107,6 @@ export function applyBrowserChrome(value: ThemeName) {
     /* */
   }
 
-  if (flutterHostOwnsNativeChrome()) {
-    notifyFlutterChrome(
-      { mode: value, status: statusBarColor, nav: navColor },
-      0,
-    )
-  }
 }
 
 let reactiveChromeBound = false

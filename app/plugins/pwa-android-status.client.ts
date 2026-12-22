@@ -1,7 +1,7 @@
 import { maintainPwaDeviceSystemChrome } from '~/utils/themeColorMeta'
 import { pwaNativeChromeFollowsDevice } from '~/utils/themeChrome'
 
-/** PWA: status bar va pastki navigatsiya — qurilma dark/light */
+/** PWA: tizim status/nav — default (ilova ushlamaydi) */
 export default defineNuxtPlugin({
   name: 'pwa-native-chrome',
   enforce: 'pre',
