@@ -84,15 +84,56 @@ export function replaceIosStatusBarMeta(mode: ThemeName): void {
   el.content = style
 }
 
-/** PWA: barcha `theme-color` / ilova meta — tizim o‘zi boshqaradi */
+const MANAGED_THEME_META_IDS = [THEME_META_ID, THEME_META_LIGHT_ID, THEME_META_DARK_ID]
+
+/** PWA: status/nav bar ranglarini ilova belgilamaydi — qurilma dark/light */
 export function releasePwaNativeChromeToDevice(): void {
   if (!import.meta.client || !pwaNativeChromeFollowsDevice()) return
-  document.querySelectorAll('meta[name="theme-color"]').forEach((node) => node.remove())
-  document
-    .querySelectorAll('meta[name="color-scheme"][data-zt-meta]')
-    .forEach((node) => node.remove())
+
+  for (const id of MANAGED_THEME_META_IDS) {
+    document.getElementById(id)?.remove()
+  }
   document.getElementById(IOS_STATUS_ID)?.remove()
+  document.querySelectorAll('meta[name="color-scheme"][data-zt-meta]').forEach((n) => n.remove())
+  document.querySelectorAll('meta[name="theme-color"]').forEach((n) => n.remove())
+
   document.documentElement.style.colorScheme = 'light dark'
+}
+
+let pwaChromeReleaseObserver: MutationObserver | undefined
+
+export function maintainPwaNativeChromeRelease(): void {
+  if (!import.meta.client || !pwaNativeChromeFollowsDevice()) return
+
+  const sweep = () => {
+    if (document.querySelector('meta[name="theme-color"]')) {
+      document.querySelectorAll('meta[name="theme-color"]').forEach((n) => n.remove())
+    }
+    document.documentElement.style.colorScheme = 'light dark'
+  }
+
+  releasePwaNativeChromeToDevice()
+  sweep()
+
+  if (!pwaChromeReleaseObserver) {
+    pwaChromeReleaseObserver = new MutationObserver(sweep)
+    pwaChromeReleaseObserver.observe(document.head, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['content', 'name'],
+    })
+    try {
+      window
+        .matchMedia('(prefers-color-scheme: dark)')
+        .addEventListener('change', () => releasePwaNativeChromeToDevice())
+    } catch {
+      /* */
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') releasePwaNativeChromeToDevice()
+    })
+  }
 }
 
 export function scheduleThemeColorRepaint(

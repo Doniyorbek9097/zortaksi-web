@@ -1,15 +1,15 @@
-import { releasePwaNativeChromeToDevice } from '~/utils/themeColorMeta'
+import { maintainPwaNativeChromeRelease } from '~/utils/themeColorMeta'
 import { pwaNativeChromeFollowsDevice } from '~/utils/themeChrome'
 
-/** PWA: tizim status bar / navigatsiya — qurilma rejimi; ilova rang bermaydi */
+/** PWA: status bar va pastki navigatsiya — faqat qurilma dark/light */
 export default defineNuxtPlugin({
-  name: 'pwa-android-status',
+  name: 'pwa-native-chrome',
   enforce: 'pre',
   setup() {
     if (!import.meta.client || !pwaNativeChromeFollowsDevice()) return
-    releasePwaNativeChromeToDevice()
-    requestAnimationFrame(() => releasePwaNativeChromeToDevice())
-    window.setTimeout(() => releasePwaNativeChromeToDevice(), 0)
-    window.setTimeout(() => releasePwaNativeChromeToDevice(), 300)
+    maintainPwaNativeChromeRelease()
+    requestAnimationFrame(() => maintainPwaNativeChromeRelease())
+    window.setTimeout(() => maintainPwaNativeChromeRelease(), 0)
+    window.setTimeout(() => maintainPwaNativeChromeRelease(), 400)
   },
 })
