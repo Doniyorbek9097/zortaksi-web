@@ -1,6 +1,7 @@
 import {
   IOS_STATUS_BAR_STYLE,
   STATUS_BAR_CHROME,
+  flutterHostOwnsNativeChrome,
   pwaNativeChromeFollowsDevice,
   type ThemeName,
 } from '~/utils/themeChrome'
@@ -146,6 +147,7 @@ export function scheduleThemeColorRepaint(
   _pageBg?: string,
 ): void {
   if (!import.meta.client) return
+  if (flutterHostOwnsNativeChrome()) return
   if (pwaNativeChromeFollowsDevice()) {
     syncPwaDeviceSystemChrome()
     return

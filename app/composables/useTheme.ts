@@ -1,4 +1,4 @@
-import { notifyFlutterChrome } from '~/utils/flutterChromeBridge'
+import { refreshFlutterChromeFromDom } from '~/utils/flutterChromeBridge'
 import {
   maintainPwaDeviceSystemChrome,
   scheduleThemeColorRepaint,
@@ -10,6 +10,7 @@ import {
   TABBAR_CHROME,
   THEME_CHROME,
   htmlColorSchemeCss,
+  flutterHostOwnsNativeChrome,
   pwaNativeChromeFollowsDevice,
   pwaSkipsInlinePageBackground,
   readDevicePrefersDark,
@@ -90,7 +91,7 @@ export function applyBrowserChrome(value: ThemeName) {
   root.style.colorScheme = htmlColorSchemeCss(value)
   if (pwaNativeChromeFollowsDevice()) {
     syncPwaDeviceSystemChrome()
-  } else {
+  } else if (!flutterHostOwnsNativeChrome()) {
     scheduleThemeColorRepaint(value, statusBarColor, color)
   }
 
@@ -105,10 +106,9 @@ export function applyBrowserChrome(value: ThemeName) {
     /* */
   }
 
-  notifyFlutterChrome(
-    { mode: value, status: statusBarColor, nav: TABBAR_CHROME[value] },
-    0,
-  )
+  if (flutterHostOwnsNativeChrome()) {
+    refreshFlutterChromeFromDom()
+  }
 }
 
 let reactiveChromeBound = false

@@ -1,3 +1,5 @@
+import { isFlutterWebView } from '~/utils/appEmbed'
+
 export type ThemeName = 'light' | 'dark'
 export type ThemePreference = ThemeName | 'system'
 
@@ -38,6 +40,8 @@ function telegramMiniAppColorScheme(): ThemeName | null {
 /** Flutter WebView — host ilova rejimi (matchMedia ishlamasa ham) */
 export function readHostPrefersDark(): boolean {
   if (typeof window === 'undefined') return false
+  /** Flutter shell o‘zi status barni boshqaradi; web host flag tizim temasini qoraytirmaydi */
+  if (isFlutterWebView()) return false
   const w = window as Window & { __ZT_HOST_DARK__?: boolean }
   if (w.__ZT_HOST_DARK__ === true) return true
   const flag = String(document.documentElement.dataset.ztHostDark || '').trim()
@@ -115,6 +119,11 @@ export function htmlColorSchemeCss(_mode?: ThemeName): string {
 /** PWA: status/nav bar ranglarini ilova belgilamaydi — qurilma dark/light */
 export function pwaNativeChromeFollowsDevice(): boolean {
   return detectPwaStandaloneClient()
+}
+
+/** Flutter APK WebView — native chrome hostda; web faqat `.dark` / `data-zt-theme` */
+export function flutterHostOwnsNativeChrome(): boolean {
+  return isFlutterWebView()
 }
 
 export function detectPwaStandaloneClient(): boolean {
