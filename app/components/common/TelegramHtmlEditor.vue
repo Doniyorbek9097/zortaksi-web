@@ -91,6 +91,7 @@
               ? 'px-3.5 py-3 text-sm bg-transparent border-0 rounded-none'
               : 'px-3.5 py-3 rounded-xl text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-sky-500/40',
           { 'tg-html-editor--in-app': suppressNativeSelectionChrome && !isStaticToolbar },
+          { 'tg-html-editor--static': isStaticToolbar },
           { 'opacity-60 pointer-events-none': disabled },
           editorClass,
         ]"
@@ -388,13 +389,16 @@ const onEditorContextMenu = (e: Event) => {
   e.preventDefault()
 }
 
+const blockNativeClipboard = () =>
+  suppressNativeSelectionChrome.value && !isStaticToolbar.value
+
 const onEditorCopy = (e: ClipboardEvent) => {
-  if (!suppressNativeSelectionChrome.value) return
+  if (!blockNativeClipboard()) return
   e.preventDefault()
 }
 
 const onEditorCut = (e: ClipboardEvent) => {
-  if (!suppressNativeSelectionChrome.value) return
+  if (!blockNativeClipboard()) return
   e.preventDefault()
 }
 
@@ -420,11 +424,23 @@ const onEditorInput = () => {
 }
 
 const onPaste = (e: ClipboardEvent) => {
-  e.preventDefault()
-  const pasted = e.clipboardData?.getData('text/plain') || ''
+  const pasted = (e.clipboardData?.getData('text/plain') || '').replace(/\r\n/g, '\n')
   if (!pasted) return
-  document.execCommand('insertText', false, pasted.replace(/\r\n/g, '\n'))
-  syncFromEditor()
+  e.preventDefault()
+  if (insertPlainTextAtCaret(pasted)) return
+  try {
+    if (document.execCommand('insertText', false, pasted)) {
+      syncFromEditor()
+      return
+    }
+  } catch {
+    /* */
+  }
+  const el = editorRef.value
+  if (el) {
+    el.appendChild(document.createTextNode(pasted))
+    syncFromEditor()
+  }
 }
 
 const focusEditor = () => {
@@ -606,19 +622,19 @@ const ensureCaretInEditor = () => {
   }
 }
 
-const insertPlainTextAtCaret = (raw: string) => {
+const insertPlainTextAtCaret = (raw: string): boolean => {
   const text = String(raw || '').replace(/\r\n/g, '\n')
-  if (!text) return
+  if (!text) return false
 
   focusEditor()
   ensureCaretInEditor()
 
   const el = editorRef.value
   const sel = window.getSelection()
-  if (!el || !sel || sel.rangeCount === 0) return
+  if (!el || !sel || sel.rangeCount === 0) return false
 
   const range = sel.getRangeAt(0)
-  if (!el.contains(range.commonAncestorContainer)) return
+  if (!el.contains(range.commonAncestorContainer)) return false
 
   range.deleteContents()
   const tn = document.createTextNode(text)
@@ -628,6 +644,7 @@ const insertPlainTextAtCaret = (raw: string) => {
   sel.removeAllRanges()
   sel.addRange(range)
   syncFromEditor()
+  return true
 }
 
 const pasteFromClipboard = async () => {
@@ -791,7 +808,7 @@ const detectInAppShell = () => {
 }
 
 onMounted(() => {
-  suppressNativeSelectionChrome.value = detectInAppShell()
+  suppressNativeSelectionChrome.value = detectInAppShell() && !isStaticToolbar.value
   renderEditorFromModel(modelValue.value)
   document.addEventListener('selectionchange', onDocumentSelectionChange)
   document.addEventListener('mousedown', onDocumentPointerDown)
@@ -861,6 +878,22 @@ defineExpose({
 
 .tg-format-menu {
   -webkit-overflow-scrolling: touch;
+}
+
+.tg-html-editor {
+  color: rgb(15 23 42);
+  caret-color: rgb(15 23 42);
+}
+
+:global(.dark) .tg-html-editor {
+  color: rgb(248 250 252);
+  caret-color: rgb(248 250 252);
+}
+
+.tg-html-editor--static {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 .tg-html-editor--in-app {
