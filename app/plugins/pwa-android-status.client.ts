@@ -1,23 +1,15 @@
-import { isPwaStandalone } from '~/utils/appEmbed'
-import { stripPwaNativeSystemChromeMetas } from '~/utils/themeColorMeta'
+import { releasePwaNativeChromeToDevice } from '~/utils/themeColorMeta'
+import { pwaNativeChromeFollowsDevice } from '~/utils/themeChrome'
 
-/** PWA: tizim status bar / navigatsiya — ilova `theme-color` qo‘ymaydi */
+/** PWA: tizim status bar / navigatsiya — qurilma rejimi; ilova rang bermaydi */
 export default defineNuxtPlugin({
-  name: 'pwa-native-chrome',
-  enforce: 'post',
+  name: 'pwa-android-status',
+  enforce: 'pre',
   setup() {
-    if (!import.meta.client || !isPwaStandalone()) return
-
-    const strip = () => stripPwaNativeSystemChromeMetas()
-
-    strip()
-    requestAnimationFrame(strip)
-    window.setTimeout(strip, 0)
-    window.setTimeout(strip, 400)
-
-    const obs = new MutationObserver(() => {
-      strip()
-    })
-    obs.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content', 'name'] })
+    if (!import.meta.client || !pwaNativeChromeFollowsDevice()) return
+    releasePwaNativeChromeToDevice()
+    requestAnimationFrame(() => releasePwaNativeChromeToDevice())
+    window.setTimeout(() => releasePwaNativeChromeToDevice(), 0)
+    window.setTimeout(() => releasePwaNativeChromeToDevice(), 300)
   },
 })

@@ -23,11 +23,10 @@ useHead({
   htmlAttrs: {
     class: computed(() => (effectiveTheme.value === 'dark' ? 'dark' : '')),
     lang: computed(() => (script.value === 'latin' ? 'uz-Latn' : 'uz-Cyrl')),
-    style: computed(() =>
-      inPwa.value
-        ? ''
-        : `color-scheme: light dark; background-color: ${chromeColor.value}`,
-    ),
+    style: computed(() => {
+      const bg = inPwa.value ? '' : ` background-color: ${chromeColor.value}`
+      return `color-scheme: light dark;${bg}`
+    }),
   },
   bodyAttrs: {
     style: computed(() => (inPwa.value ? '' : `background-color: ${chromeColor.value}`)),

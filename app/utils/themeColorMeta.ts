@@ -1,7 +1,7 @@
 import {
   IOS_STATUS_BAR_STYLE,
   STATUS_BAR_CHROME,
-  pwaSkipsNativeSystemChrome,
+  pwaNativeChromeFollowsDevice,
   type ThemeName,
 } from '~/utils/themeChrome'
 
@@ -12,22 +12,9 @@ export function deviceUiTheme(): ThemeName {
 }
 
 export function applyDeviceStatusBarChrome(): void {
-  if (!import.meta.client || pwaSkipsNativeSystemChrome()) return
+  if (!import.meta.client) return
   const mode = deviceUiTheme()
   scheduleThemeColorRepaint(mode, STATUS_BAR_CHROME[mode])
-}
-
-/** PWA: `theme-color` va status bar meta — tizim o‘zi boshqaradi */
-export function stripPwaNativeSystemChromeMetas(): void {
-  if (!import.meta.client || !pwaSkipsNativeSystemChrome()) return
-  document.querySelectorAll('meta[name="theme-color"]').forEach((node) => node.remove())
-  document
-    .querySelectorAll('meta[name="color-scheme"][data-zt-meta]')
-    .forEach((node) => node.remove())
-  document.getElementById(IOS_STATUS_ID)?.remove()
-  document
-    .querySelectorAll('meta[name="apple-mobile-web-app-status-bar-style"]')
-    .forEach((node) => node.remove())
 }
 
 const THEME_META_ID = 'zt-theme-color-meta'
@@ -97,12 +84,24 @@ export function replaceIosStatusBarMeta(mode: ThemeName): void {
   el.content = style
 }
 
+/** PWA: barcha `theme-color` / ilova meta — tizim o‘zi boshqaradi */
+export function releasePwaNativeChromeToDevice(): void {
+  if (!import.meta.client || !pwaNativeChromeFollowsDevice()) return
+  document.querySelectorAll('meta[name="theme-color"]').forEach((node) => node.remove())
+  document
+    .querySelectorAll('meta[name="color-scheme"][data-zt-meta]')
+    .forEach((node) => node.remove())
+  document.getElementById(IOS_STATUS_ID)?.remove()
+  document.documentElement.style.colorScheme = 'light dark'
+}
+
 export function scheduleThemeColorRepaint(
   mode: ThemeName,
   statusBarColor: string,
   _pageBg?: string,
 ): void {
-  if (!import.meta.client || pwaSkipsNativeSystemChrome()) return
+  if (!import.meta.client) return
+  if (pwaNativeChromeFollowsDevice()) return
 
   const apply = () => {
     replaceThemeColorMeta(statusBarColor)

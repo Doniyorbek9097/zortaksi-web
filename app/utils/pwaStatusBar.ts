@@ -1,7 +1,13 @@
 import { isFlutterWebView, isPwaStandalone } from '~/utils/appEmbed'
 import { isAndroidDevice } from '~/utils/devicePlatform'
-import { stripPwaNativeSystemChromeMetas } from '~/utils/themeColorMeta'
-import { type ThemeName } from '~/utils/themeChrome'
+import { scheduleThemeColorRepaint } from '~/utils/themeColorMeta'
+import {
+  STATUS_BAR_CHROME,
+  THEME_CHROME,
+  htmlColorSchemeCss,
+  pwaNativeChromeFollowsDevice,
+  type ThemeName,
+} from '~/utils/themeChrome'
 
 const COLOR_SCHEME_STYLE_ID = 'zt-pwa-color-scheme'
 
@@ -26,10 +32,12 @@ function clearLegacyPwaStatusChrome(): void {
 }
 
 /** PWA: ilova temasi bo‘yicha meta (qurilma `only light/dark` majburiyati yo‘q) */
-export function applyPwaStatusBarChrome(_mode: ThemeName): void {
-  if (!shouldApplyPwaStatusBarChrome()) return
+export function applyPwaStatusBarChrome(mode: ThemeName): void {
+  if (!shouldApplyPwaStatusBarChrome() || pwaNativeChromeFollowsDevice()) return
   clearLegacyPwaStatusChrome()
-  stripPwaNativeSystemChromeMetas()
+  const root = document.documentElement
+  root.style.colorScheme = htmlColorSchemeCss(mode)
+  scheduleThemeColorRepaint(mode, STATUS_BAR_CHROME[mode], THEME_CHROME[mode])
 }
 
 export function bootstrapPwaStatusBarChrome(): void {

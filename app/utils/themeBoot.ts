@@ -3,7 +3,6 @@ import {
   THEME_CHROME,
   htmlColorSchemeCss,
   pwaSkipsInlinePageBackground,
-  pwaSkipsNativeSystemChrome,
   readDevicePrefersDark,
   readHostPrefersDark,
   type ThemeName,
@@ -54,7 +53,6 @@ export function applyRootThemeBootstrap(pref?: ThemePreference): ThemeName {
     root.style.backgroundColor = ''
     if (document.body) document.body.style.backgroundColor = ''
   }
-  if (pwaSkipsNativeSystemChrome()) root.style.removeProperty('color-scheme')
-  else root.style.colorScheme = htmlColorSchemeCss(mode)
+  root.style.colorScheme = htmlColorSchemeCss(mode)
   return mode
 }

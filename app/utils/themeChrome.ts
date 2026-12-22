@@ -64,11 +64,6 @@ export function pwaSkipsInlinePageBackground(): boolean {
   return detectPwaStandaloneClient()
 }
 
-/** PWA — tizim status bar / pastki navigatsiya ranglari ilova tomonidan boshqarilmaydi */
-export function pwaSkipsNativeSystemChrome(): boolean {
-  return detectPwaStandaloneClient()
-}
-
 /** Android/iOS PWA splash ekrani — doim qorong‘u fon */
 export const PWA_SPLASH_BACKGROUND = '#020617'
 
@@ -112,9 +107,14 @@ export function isLightChromeColor(hex: string): boolean {
   return hexLuminance(hex) > 0.6
 }
 
-/** Sahifa kontenti — `.dark` klassi bilan; tizim paneli PWA da alohida boshqarilmaydi */
+/** CSS `color-scheme` — PWA da ham `light dark` (tizim paneli qurilma rejimida) */
 export function htmlColorSchemeCss(_mode?: ThemeName): string {
   return 'light dark'
+}
+
+/** PWA: status/nav bar ranglarini ilova belgilamaydi — qurilma dark/light */
+export function pwaNativeChromeFollowsDevice(): boolean {
+  return detectPwaStandaloneClient()
 }
 
 export function detectPwaStandaloneClient(): boolean {
