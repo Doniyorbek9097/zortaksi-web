@@ -1,6 +1,8 @@
+import { isAndroidDevice } from '~/utils/devicePlatform'
 import {
   IOS_STATUS_BAR_STYLE,
   STATUS_BAR_CHROME,
+  TABBAR_CHROME,
   flutterHostOwnsNativeChrome,
   pwaNativeChromeFollowsDevice,
   type ThemeName,
@@ -54,8 +56,15 @@ export function replaceThemeColorMeta(color: string): void {
   upsertThemeColorMeta(THEME_META_DARK_ID, STATUS_BAR_CHROME.dark, '(prefers-color-scheme: dark)')
 }
 
+function clearForeignColorSchemeMetas(): void {
+  document.querySelectorAll('meta[name="color-scheme"]').forEach((node) => {
+    if ((node as HTMLMetaElement).dataset.ztMeta !== '1') node.remove()
+  })
+}
+
 export function replaceColorSchemeMeta(mode: ThemeName): void {
   if (!import.meta.client) return
+  clearForeignColorSchemeMetas()
   const value = mode === 'light' ? 'light' : 'dark'
   let el = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"][data-zt-meta]')
   if (!el) {
@@ -85,12 +94,19 @@ export function replaceIosStatusBarMeta(mode: ThemeName): void {
   el.content = style
 }
 
+/** Android pastki navigatsiya — `light dark` emas, aniq `dark` | `light` */
+function applyPwaDocumentColorScheme(mode: ThemeName): void {
+  document.documentElement.style.colorScheme = mode
+}
+
 /** PWA: status + pastki navigatsiya — faqat qurilma `prefers-color-scheme` (ilova temasi emas) */
 export function syncPwaDeviceSystemChrome(): void {
   if (!import.meta.client || !pwaNativeChromeFollowsDevice()) return
 
   const mode = deviceUiTheme()
-  const color = STATUS_BAR_CHROME[mode]
+  /** Status bar + pastki tizim paneli (Android WebAPK theme-color) */
+  const color = isAndroidDevice() ? TABBAR_CHROME[mode] : STATUS_BAR_CHROME[mode]
+  applyPwaDocumentColorScheme(mode)
   replaceThemeColorMeta(color)
   replaceColorSchemeMeta(mode)
   replaceIosStatusBarMeta(mode)

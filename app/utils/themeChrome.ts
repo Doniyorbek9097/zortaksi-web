@@ -40,8 +40,6 @@ function telegramMiniAppColorScheme(): ThemeName | null {
 /** Flutter WebView — host ilova rejimi (matchMedia ishlamasa ham) */
 export function readHostPrefersDark(): boolean {
   if (typeof window === 'undefined') return false
-  /** Flutter shell o‘zi status barni boshqaradi; web host flag tizim temasini qoraytirmaydi */
-  if (isFlutterWebView()) return false
   const w = window as Window & { __ZT_HOST_DARK__?: boolean }
   if (w.__ZT_HOST_DARK__ === true) return true
   const flag = String(document.documentElement.dataset.ztHostDark || '').trim()

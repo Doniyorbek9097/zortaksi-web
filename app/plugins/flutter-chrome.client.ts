@@ -1,4 +1,4 @@
-import { refreshFlutterChromeFromDom } from '~/utils/flutterChromeBridge'
+import { notifyFlutterChrome } from '~/utils/flutterChromeBridge'
 import { isFlutterWebView } from '~/utils/appEmbed'
 import { isMainTabHop } from '~/utils/driverTabRoutes'
 import { releaseSessionMediaCache } from '~/composables/useVoiceMedia'
@@ -13,10 +13,10 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (isMainTabHop(from.path, to.path)) {
       releaseSessionMediaCache()
     }
-    requestAnimationFrame(() => refreshFlutterChromeFromDom())
+    requestAnimationFrame(() => notifyFlutterChrome(undefined, 0))
   })
 
   nuxtApp.hook('page:finish', () => {
-    requestAnimationFrame(() => refreshFlutterChromeFromDom())
+    requestAnimationFrame(() => notifyFlutterChrome(undefined, 0))
   })
 })

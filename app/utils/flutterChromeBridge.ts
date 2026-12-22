@@ -1,5 +1,5 @@
 import { isFlutterWebView } from '~/utils/appEmbed'
-import { TABBAR_CHROME, type ThemeName } from '~/utils/themeChrome'
+import { STATUS_BAR_CHROME, TABBAR_CHROME, type ThemeName } from '~/utils/themeChrome'
 
 export { TABBAR_CHROME }
 
@@ -8,6 +8,9 @@ type FlutterChromePayload = {
   status?: string
   nav?: string
 }
+
+let flutterChromeTimer: ReturnType<typeof setTimeout> | null = null
+let flutterChromePending: string | null = null
 
 function rgbToHex(raw: string): string {
   const c = String(raw || '').trim().toLowerCase()
@@ -26,7 +29,7 @@ function rgbToHex(raw: string): string {
   return `#${h(m[1])}${h(m[2])}${h(m[3])}`
 }
 
-/** Tabbar fon rangi — Flutter `detect()` uchun */
+/** Tabbar fon rangi */
 export function readTabbarChromeColor(): string | undefined {
   if (!import.meta.client) return undefined
   const el = document.querySelector('.driver-tabbar, .admin-tabbar')
@@ -39,17 +42,41 @@ export function readTabbarChromeColor(): string | undefined {
   }
 }
 
-/**
- * Flutter host status barni o‘zi boshqaradi.
- * Web faqat DOM (class, data-zt-theme, ztChromeNav) yangilaydi;
- * Flutter ichidagi observer `detect()` orqali sinxronlaydi.
- */
+function buildThemeLine(payload: FlutterChromePayload): string {
+  const root = document.documentElement
+  const mode: ThemeName =
+    payload.mode ??
+    (root.dataset.ztTheme === 'dark' || root.classList.contains('dark')
+      ? 'dark'
+      : 'light')
+  const status = payload.status ?? STATUS_BAR_CHROME[mode]
+  const nav =
+    payload.nav ??
+    root.dataset.ztChromeNav ??
+    readTabbarChromeColor() ??
+    TABBAR_CHROME[mode]
+  return `${mode}|${status}|${nav}`
+}
+
+function postThemeToFlutter(line: string): void {
+  const w = window as Window & {
+    __zortaksiLastTheme?: string
+    flutter_inappwebview?: { callHandler: (name: string, ...args: unknown[]) => void }
+  }
+  if (w.__zortaksiLastTheme === line) return
+  const call = w.flutter_inappwebview?.callHandler
+  if (!call) return
+  try {
+    call('themeChanged', line)
+    w.__zortaksiLastTheme = line
+  } catch {
+    /* bridge hali tayyor emas */
+  }
+}
+
 export function refreshFlutterChromeFromDom(): void {
   if (!import.meta.client || !isFlutterWebView()) return
-
-  const w = window as Window & {
-    __zortaksiNotifyFlutterChrome?: () => void
-  }
+  const w = window as Window & { __zortaksiNotifyFlutterChrome?: () => void }
   try {
     w.__zortaksiNotifyFlutterChrome?.()
   } catch {
@@ -57,13 +84,39 @@ export function refreshFlutterChromeFromDom(): void {
   }
 }
 
-/** @deprecated — refreshFlutterChromeFromDom; callHandler orqali rang yuborilmaydi */
-export function notifyFlutterChrome(payload?: FlutterChromePayload, _debounceMs = 0) {
+/** Flutter native status/nav — DOM temasi bilan aniq `mode|status|nav` */
+export function notifyFlutterChrome(payload?: FlutterChromePayload, debounceMs = 0): void {
   if (!import.meta.client || !isFlutterWebView()) return
 
   if (payload?.nav) {
     document.documentElement.dataset.ztChromeNav = payload.nav
   }
 
-  refreshFlutterChromeFromDom()
+  const line = buildThemeLine(payload ?? {})
+
+  const flush = () => {
+    postThemeToFlutter(line)
+    requestAnimationFrame(() => postThemeToFlutter(line))
+    window.setTimeout(() => postThemeToFlutter(line), 0)
+    window.setTimeout(() => postThemeToFlutter(line), 120)
+  }
+
+  if (debounceMs <= 0) {
+    if (flutterChromeTimer) {
+      clearTimeout(flutterChromeTimer)
+      flutterChromeTimer = null
+      flutterChromePending = null
+    }
+    flush()
+    return
+  }
+
+  flutterChromePending = line
+  if (flutterChromeTimer) clearTimeout(flutterChromeTimer)
+  flutterChromeTimer = setTimeout(() => {
+    flutterChromeTimer = null
+    const pending = flutterChromePending
+    flutterChromePending = null
+    if (pending) postThemeToFlutter(pending)
+  }, debounceMs)
 }
