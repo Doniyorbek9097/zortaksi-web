@@ -114,7 +114,7 @@ export function htmlColorSchemeCss(_mode?: ThemeName): string {
   return 'light dark'
 }
 
-/** PWA: status va pastki navigatsiya — OS default (ilova theme-color bermaydi) */
+/** PWA: status va pastki navigatsiya — qurilma dark/light (`prefers-color-scheme`) */
 export function pwaNativeChromeFollowsDevice(): boolean {
   return detectPwaStandaloneClient()
 }

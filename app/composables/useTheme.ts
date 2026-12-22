@@ -1,8 +1,9 @@
 import { notifyFlutterChrome } from '~/utils/flutterChromeBridge'
 import {
+  deviceUiTheme,
   maintainPwaDeviceSystemChrome,
-  releasePwaNativeSystemChrome,
   scheduleThemeColorRepaint,
+  syncPwaDeviceSystemChrome,
 } from '~/utils/themeColorMeta'
 import { applyRootThemeBootstrap } from '~/utils/themeBoot'
 import {
@@ -89,10 +90,10 @@ export function applyBrowserChrome(value: ThemeName) {
   }
 
   root.style.colorScheme = pwaNativeChromeFollowsDevice()
-    ? 'light dark'
+    ? deviceUiTheme()
     : htmlColorSchemeCss(value)
   if (pwaNativeChromeFollowsDevice()) {
-    releasePwaNativeSystemChrome()
+    syncPwaDeviceSystemChrome()
   } else if (!flutterHostOwnsNativeChrome()) {
     scheduleThemeColorRepaint(value, statusBarColor, color)
   }
@@ -167,6 +168,7 @@ export const useTheme = () => {
       if (theme.value === 'system') {
         applyRootThemeBootstrap('system')
       }
+      if (pwaNativeChromeFollowsDevice()) syncPwaDeviceSystemChrome()
       syncChrome()
     })
     syncChrome()
