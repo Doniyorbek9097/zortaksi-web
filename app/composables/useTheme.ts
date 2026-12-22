@@ -1,4 +1,4 @@
-import { pushFlutterThemeLive } from '~/utils/flutterChromeBridge'
+import { pushFlutterThemeLive, stripFlutterThemeColorMeta } from '~/utils/flutterChromeBridge'
 import {
   deviceUiTheme,
   maintainPwaDeviceSystemChrome,
@@ -110,6 +110,7 @@ export function applyBrowserChrome(value: ThemeName) {
   }
 
   if (flutterHostOwnsNativeChrome()) {
+    stripFlutterThemeColorMeta()
     pushFlutterThemeLive(value)
   }
 }

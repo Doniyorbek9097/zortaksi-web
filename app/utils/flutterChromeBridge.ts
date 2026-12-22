@@ -58,13 +58,17 @@ function buildThemeLine(payload: FlutterChromePayload): string {
   return `${mode}|${status}|${nav}`
 }
 
-function postThemeToFlutter(line: string, force = false): void {
+function flutterCallHandler(): ((name: string, ...args: unknown[]) => void) | undefined {
   const w = window as Window & {
-    __zortaksiLastTheme?: string
     flutter_inappwebview?: { callHandler: (name: string, ...args: unknown[]) => void }
   }
+  return w.flutter_inappwebview?.callHandler
+}
+
+function postThemeToFlutter(line: string, force = false): void {
+  const w = window as Window & { __zortaksiLastTheme?: string }
   if (!force && w.__zortaksiLastTheme === line) return
-  const call = w.flutter_inappwebview?.callHandler
+  const call = flutterCallHandler()
   if (!call) return
   try {
     call('themeChanged', line)
@@ -72,6 +76,12 @@ function postThemeToFlutter(line: string, force = false): void {
   } catch {
     /* bridge hali tayyor emas */
   }
+}
+
+/** vite/nuxt theme-color Flutter detect ni chalkashtirmasligi uchun */
+export function stripFlutterThemeColorMeta(): void {
+  if (!import.meta.client || !isFlutterWebView()) return
+  document.querySelectorAll('meta[name="theme-color"]').forEach((node) => node.remove())
 }
 
 export function refreshFlutterChromeFromDom(): void {
@@ -106,20 +116,40 @@ function runFlutterThemeAttempts(payload: FlutterChromePayload, force: boolean):
   window.setTimeout(attempt, 16)
   window.setTimeout(attempt, 64)
   window.setTimeout(attempt, 150)
+  window.setTimeout(attempt, 320)
+  window.setTimeout(attempt, 600)
+}
+
+function scheduleFlutterBridgeRetries(payload: FlutterChromePayload, force: boolean): void {
+  const delays = [0, 40, 120, 280, 520, 900]
+  for (const ms of delays) {
+    window.setTimeout(() => {
+      if (!flutterCallHandler()) return
+      runFlutterThemeAttempts(payload, force)
+    }, ms)
+  }
 }
 
 /** Mavzu tugmasi — sahifa almashishsiz darhol status bar */
 export function pushFlutterThemeLive(mode: ThemeName): void {
   if (!import.meta.client || !isFlutterWebView()) return
-  runFlutterThemeAttempts(
-    {
-      mode,
-      status: STATUS_BAR_CHROME[mode],
-      nav: TABBAR_CHROME[mode],
-    },
-    true,
-  )
+  stripFlutterThemeColorMeta()
+  const payload: FlutterChromePayload = {
+    mode,
+    status: STATUS_BAR_CHROME[mode],
+    nav: TABBAR_CHROME[mode],
+  }
+  runFlutterThemeAttempts(payload, true)
+  scheduleFlutterBridgeRetries(payload, true)
   refreshFlutterChromeFromDom()
+}
+
+export function readDomFlutterThemeMode(): ThemeName {
+  if (!import.meta.client) return 'light'
+  const root = document.documentElement
+  return root.dataset.ztTheme === 'dark' || root.classList.contains('dark')
+    ? 'dark'
+    : 'light'
 }
 
 /** Flutter native status/nav — DOM temasi bilan aniq `mode|status|nav` */
