@@ -1,5 +1,4 @@
 import { notifyFlutterChrome } from '~/utils/flutterChromeBridge'
-import { applyAndroidSystemUiTheme } from '~/utils/androidStatusBar'
 import { scheduleThemeColorRepaint } from '~/utils/themeColorMeta'
 import { applyRootThemeBootstrap } from '~/utils/themeBoot'
 import {
@@ -8,6 +7,7 @@ import {
   THEME_CHROME,
   htmlColorSchemeCss,
   pwaSkipsInlinePageBackground,
+  pwaSkipsNativeSystemChrome,
   readDevicePrefersDark,
   type ThemeName,
   type ThemePreference,
@@ -83,9 +83,12 @@ export function applyBrowserChrome(value: ThemeName) {
     if (document.body) document.body.style.backgroundColor = color
   }
 
-  root.style.colorScheme = htmlColorSchemeCss(value)
-  scheduleThemeColorRepaint(value, statusBarColor, color)
-  applyAndroidSystemUiTheme(value)
+  if (pwaSkipsNativeSystemChrome()) {
+    root.style.removeProperty('color-scheme')
+  } else {
+    root.style.colorScheme = htmlColorSchemeCss(value)
+    scheduleThemeColorRepaint(value, statusBarColor, color)
+  }
 
   root.dataset.ztChromeNav = navColor
 

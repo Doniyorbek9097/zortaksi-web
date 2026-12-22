@@ -84,7 +84,6 @@ export default defineNuxtConfig({
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'color-scheme', content: 'light dark' },
-        { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'apple-mobile-web-app-title', content: 'ZorTaksi' },
         { name: 'description', content: `🚕 ZorTaksi — Telegramdagi buyurtmalarni bir joyga jamlaydi va haydovchi reklamasini guruhlarga tarqatib beradi` },
 
@@ -102,7 +101,7 @@ export default defineNuxtConfig({
           key: 'zt-theme-boot',
           tagPriority: 'critical' as const,
           type: 'text/javascript',
-          innerHTML: `(function(){try{var mq=window.matchMedia;var pwa=mq('(display-mode: standalone)').matches||mq('(display-mode: fullscreen)').matches||mq('(display-mode: minimal-ui)').matches;var m=document.cookie.match(/(?:^|;\\s*)zt-theme=([^;]+)/);var p=m?decodeURIComponent(m[1]).trim():'system';var tg=window.Telegram&&window.Telegram.WebApp;var tgs='';if(tg){var inTma=!!String(tg.initData||'').trim()||(tg.platform&&String(tg.platform).toLowerCase()!=='unknown');if(inTma)tgs=String(tg.colorScheme||'').toLowerCase();}var host=window.__ZT_HOST_DARK__===true||document.documentElement.dataset.ztHostDark==='1';var sys=mq('(prefers-color-scheme: dark)').matches;var d=p==='dark'||(p==='system'&&(tgs==='dark'||(tgs!=='light'&&(sys||host))));if(p==='light')d=false;var r=document.documentElement;if(d)r.classList.add('dark');else r.classList.remove('dark');r.dataset.ztTheme=d?'dark':'light';r.style.colorScheme=pwa?(d?'dark':'light'):'light dark';var bg=d?'#020617':'#f8fafc';if(!pwa){r.style.backgroundColor=bg;if(document.body)document.body.style.backgroundColor=bg;}else{r.style.backgroundColor='';if(document.body)document.body.style.backgroundColor='';if(pwa)r.dataset.ztPwa='1';}var tc=bg;var meta=document.querySelector('meta[name="theme-color"]:not([media])')||document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement('meta');meta.name='theme-color';document.head.appendChild(meta);}meta.setAttribute('content',tc);}catch(e){}})();`,
+          innerHTML: `(function(){try{var mq=window.matchMedia;var pwa=mq('(display-mode: standalone)').matches||mq('(display-mode: fullscreen)').matches||mq('(display-mode: minimal-ui)').matches;var m=document.cookie.match(/(?:^|;\\s*)zt-theme=([^;]+)/);var p=m?decodeURIComponent(m[1]).trim():'system';var tg=window.Telegram&&window.Telegram.WebApp;var tgs='';if(tg){var inTma=!!String(tg.initData||'').trim()||(tg.platform&&String(tg.platform).toLowerCase()!=='unknown');if(inTma)tgs=String(tg.colorScheme||'').toLowerCase();}var host=window.__ZT_HOST_DARK__===true||document.documentElement.dataset.ztHostDark==='1';var sys=mq('(prefers-color-scheme: dark)').matches;var d=p==='dark'||(p==='system'&&(tgs==='dark'||(tgs!=='light'&&(sys||host))));if(p==='light')d=false;var r=document.documentElement;if(d)r.classList.add('dark');else r.classList.remove('dark');r.dataset.ztTheme=d?'dark':'light';if(pwa){r.style.removeProperty('color-scheme');r.style.backgroundColor='';if(document.body)document.body.style.backgroundColor='';r.dataset.ztPwa='1';}else{r.style.colorScheme='light dark';var bg=d?'#020617':'#f8fafc';r.style.backgroundColor=bg;if(document.body)document.body.style.backgroundColor=bg;var meta=document.querySelector('meta[name="theme-color"]:not([media])')||document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement('meta');meta.name='theme-color';document.head.appendChild(meta);}meta.setAttribute('content',bg);}}catch(e){}})();`,
         },
         {
           src: 'https://telegram.org/js/telegram-web-app.js',
@@ -125,8 +124,6 @@ export default defineNuxtConfig({
       name: "Zo'r Taksi",
       short_name: 'ZorTaksi',
       description: 'Telegram buyurtmalari — tez kirish',
-      theme_color: '#f8fafc',
-      background_color: '#f8fafc',
       display: 'standalone',
       display_override: ['standalone', 'minimal-ui'],
       orientation: 'portrait',

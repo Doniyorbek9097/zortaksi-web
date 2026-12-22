@@ -1,16 +1,23 @@
-import { useTheme } from '~/composables/useTheme'
-import { startAndroidThemeColorGuard } from '~/utils/androidStatusBar'
-import { bootstrapPwaStatusBarChrome, isAndroidPwaForStatusBar } from '~/utils/pwaStatusBar'
+import { isPwaStandalone } from '~/utils/appEmbed'
+import { stripPwaNativeSystemChromeMetas } from '~/utils/themeColorMeta'
 
-/** Android PWA: status + pastki tizim navigatsiyasi `theme-color` bo‘yicha */
+/** PWA: tizim status bar / navigatsiya — ilova `theme-color` qo‘ymaydi */
 export default defineNuxtPlugin({
-  name: 'pwa-android-status',
+  name: 'pwa-native-chrome',
   enforce: 'post',
   setup() {
-    if (!import.meta.client || !isAndroidPwaForStatusBar()) return
+    if (!import.meta.client || !isPwaStandalone()) return
 
-    bootstrapPwaStatusBarChrome()
-    const { effectiveTheme } = useTheme()
-    startAndroidThemeColorGuard(() => effectiveTheme.value)
+    const strip = () => stripPwaNativeSystemChromeMetas()
+
+    strip()
+    requestAnimationFrame(strip)
+    window.setTimeout(strip, 0)
+    window.setTimeout(strip, 400)
+
+    const obs = new MutationObserver(() => {
+      strip()
+    })
+    obs.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content', 'name'] })
   },
 })
