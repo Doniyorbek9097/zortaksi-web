@@ -63,7 +63,7 @@ export function useAdminDashboardStats(store: Store) {
     const p = store.data?.platform
     const posts = store.data?.driverPosts
     return {
-      activeAutoPostDrivers: pickNumber(posts?.activePostDrivers),
+      activePostCampaigns: pickNumber(posts?.activeCampaigns),
       active: pickNumber(s?.activeDrivers, p?.activeDrivers),
     }
   })

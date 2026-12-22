@@ -126,8 +126,8 @@
 
         <div v-else class="grid grid-cols-2 gap-1.5">
           <AdminStatHero
-            :value="heroStats.activeAutoPostDrivers"
-            label="Faol auto e'lon tarqatuvchi"
+            :value="heroStats.activePostCampaigns"
+            label="Faol e'lonlar"
             icon="fa-solid fa-bullhorn"
             tone="amber"
           />
