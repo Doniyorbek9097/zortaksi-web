@@ -94,6 +94,11 @@ export function notifyFlutterChrome(payload?: FlutterChromePayload, debounceMs =
 
   const line = buildThemeLine(payload ?? {})
 
+  if (payload?.mode) {
+    const w = window as Window & { __zortaksiLastTheme?: string }
+    delete w.__zortaksiLastTheme
+  }
+
   const flush = () => {
     postThemeToFlutter(line)
     requestAnimationFrame(() => postThemeToFlutter(line))
