@@ -14,6 +14,4 @@ export interface ILocalAccount {
     role?: 'admin' | 'driver' | 'customer' | string
     /** Qurilmada ko'rsatiladigan hisob nomi (ixtiyoriy) */
     customName?: string
-    /** Qo'shimcha sarlavha, masalan «Ish», «Shaxsiy» */
-    label?: string
 }

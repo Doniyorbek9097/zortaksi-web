@@ -18,7 +18,3 @@ export function accountDisplayTitle(acc: ILocalAccount): string {
   if (custom) return custom
   return accountAutoName(acc)
 }
-
-export function accountDisplayLabel(acc: ILocalAccount): string {
-  return String(acc.label || '').trim()
-}

@@ -7,12 +7,6 @@
         <p class="text-[10px] font-black uppercase tracking-wider text-emerald-500">
           {{ showBilling ? 'Faol hisob' : 'Profil' }}
         </p>
-        <p
-          v-if="accountLabel"
-          class="mt-0.5 text-[10px] font-black uppercase tracking-wide text-indigo-500 dark:text-indigo-400 truncate"
-        >
-          {{ accountLabel }}
-        </p>
         <h2 class="text-lg font-black text-slate-900 dark:text-white truncate">{{ name }}</h2>
         <p
           v-if="userId"
@@ -37,7 +31,7 @@
         aria-label="Hisob nomini tahrirlash"
         @click="$emit('edit-display')"
       >
-        <font-awesome-icon icon="fa-solid fa-pen" class="text-[13px]" />
+        <font-awesome-icon icon="fa-solid fa-pen-to-square" class="text-[14px]" />
       </button>
     </div>
 
@@ -103,7 +97,6 @@
 <script setup lang="ts">
 interface Props {
   name?: string
-  accountLabel?: string
   phone?: string
   avatar?: string
   userId?: string

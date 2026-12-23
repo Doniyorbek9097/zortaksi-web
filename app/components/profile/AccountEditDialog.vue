@@ -7,7 +7,7 @@
         <div>
           <h3 class="text-lg font-black text-slate-900 dark:text-white">Hisobni tahrirlash</h3>
           <p class="mt-0.5 text-[12px] font-medium text-slate-400 dark:text-slate-500">
-            Nom va sarlavha faqat shu qurilmada saqlanadi
+            Nom faqat shu qurilmada saqlanadi
           </p>
         </div>
         <button
@@ -37,18 +37,6 @@
             type="text"
             maxlength="64"
             placeholder="Masalan: Asosiy hisob"
-            class="mt-1.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-          />
-        </label>
-        <label class="block">
-          <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-            Sarlavha (ixtiyoriy)
-          </span>
-          <input
-            v-model="label"
-            type="text"
-            maxlength="32"
-            placeholder="Masalan: Ish, Oilaviy"
             class="mt-1.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
           />
         </label>
@@ -90,7 +78,6 @@ const open = computed({
 })
 
 const customName = ref('')
-const label = ref('')
 
 const autoName = computed(() => (props.account ? accountAutoName(props.account) : ''))
 
@@ -99,7 +86,6 @@ watch(
   ([visible, acc]) => {
     if (!visible || !acc) return
     customName.value = String(acc.customName || '').trim()
-    label.value = String(acc.label || '').trim()
   },
   { immediate: true },
 )
@@ -112,7 +98,6 @@ const save = () => {
   if (!props.account) return
   accountStore.updateAccountMeta(props.account.userId, {
     customName: customName.value,
-    label: label.value,
   })
   close()
 }

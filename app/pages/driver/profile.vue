@@ -6,7 +6,6 @@
     <ProfileInfoCard
       v-if="isLoggedIn"
       :name="user.name"
-      :account-label="user.accountLabel"
       :phone="user.phone"
       :avatar="user.avatar"
       :user-id="user.userId"
@@ -213,7 +212,7 @@ import { useAccountStore } from '~/stores/account.store'
 import { isAdminUser, isPanelUser } from '~/utils/userRole'
 import { isDriverAppAuthenticated, navigateToServiceAuth } from '~/utils/authSession'
 import { usePanelShellLayout } from '~/composables/layout/usePanelShellLayout'
-import { accountDisplayLabel, accountDisplayTitle } from '~/utils/accountDisplay'
+import { accountDisplayTitle } from '~/utils/accountDisplay'
 
 definePageMeta({
   layout: 'driver',
@@ -247,7 +246,6 @@ const user = computed(() => {
   const fallbackName = apiUser?.firstName || 'Foydalanuvchi'
   return {
     name: local ? accountDisplayTitle(local) : fallbackName,
-    accountLabel: local ? accountDisplayLabel(local) : '',
     phone: apiUser?.phoneNumber || '',
     avatar: apiUser?.avatar,
     userId: apiUser?.userId,

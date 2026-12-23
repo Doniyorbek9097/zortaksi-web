@@ -14,7 +14,6 @@
       <ProfileAccountItem
         reorderable
         :name="accountDisplayTitle(acc)"
-        :label="accountDisplayLabel(acc) || undefined"
         :phone="`+${acc.phoneNumber}`"
         :avatar="acc.avatar"
         :user-id="acc.userId"

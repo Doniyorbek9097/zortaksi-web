@@ -42,12 +42,6 @@
         <ProfileAvatar :name="name" :src="avatar" :user-id="userId" size="sm" />
 
         <div class="flex-1 min-w-0">
-          <p
-            v-if="label"
-            class="text-[10px] font-black uppercase tracking-wide text-indigo-500 dark:text-indigo-400 truncate"
-          >
-            {{ label }}
-          </p>
           <p class="text-sm font-black text-slate-900 dark:text-white truncate">{{ name }}</p>
           <p class="text-[11px] font-mono font-medium text-slate-400 dark:text-slate-500 truncate">
             ID {{ userId || '—' }}
@@ -70,7 +64,7 @@
         :disabled="disabled"
         @click.stop="emit('edit')"
       >
-        <font-awesome-icon icon="fa-solid fa-pen" class="text-[13px]" />
+        <font-awesome-icon icon="fa-solid fa-pen-to-square" class="text-[14px]" />
       </button>
     </div>
   </div>
@@ -80,7 +74,6 @@
 interface Props {
   name: string
   phone: string
-  label?: string
   avatar?: string
   userId?: string
   active?: boolean
