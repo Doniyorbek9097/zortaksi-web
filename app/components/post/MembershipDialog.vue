@@ -14,7 +14,7 @@
     <PostGroupPreview :group="group" class="mt-4" />
     <p
       v-if="message"
-      class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"
+      class="zt-dialog-message mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"
     >
       {{ message }}
     </p>

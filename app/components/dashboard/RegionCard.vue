@@ -30,7 +30,7 @@
 
   <BaseOverlayDialog v-model="openSheet" history-key="ztRegionSheet" elevated>
     <div
-      class="w-full md:max-w-md max-h-[min(85vh,720px)] flex flex-col rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden md:m-4"
+      class="zt-dialog-panel w-full max-w-full min-w-0 max-h-[min(85vh,720px)] flex flex-col rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
     >
             <div class="shrink-0 p-4 pb-2.5 border-b border-slate-100 dark:border-slate-800">
               <div class="flex items-center gap-2 px-0.5">

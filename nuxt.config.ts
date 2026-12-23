@@ -11,7 +11,8 @@ export default defineNuxtConfig({
   devtools: { enabled: !isProd },
   modules: ['@pinia/nuxt', '@nuxtjs/tailwindcss', '@vite-pwa/nuxt'],
   css: [
-    '@fortawesome/fontawesome-svg-core/styles.css'
+    '@fortawesome/fontawesome-svg-core/styles.css',
+    '~/assets/css/dialog-panel.css',
   ],
   build: {
     transpile: [

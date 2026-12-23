@@ -1,0 +1,75 @@
+/* Modal / bottom-sheet — to'liq kenglik, gorizontal kengayishni bloklash */
+.zt-dialog-shell {
+  width: 100%;
+  max-width: 100vw;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.zt-dialog-panel {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.zt-dialog-panel :where(h1, h2, h3, h4) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.zt-dialog-panel .zt-dialog-message {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.zt-dialog-panel .zt-dialog-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.zt-dialog-panel input,
+.zt-dialog-panel textarea,
+.zt-dialog-panel select,
+.zt-dialog-panel [contenteditable='true'] {
+  max-width: 100%;
+}
+
+/* Dialog sarlavha qatori */
+.zt-dialog-panel .flex.items-start.justify-between > div:first-child {
+  min-width: 0;
+  flex: 1 1 0%;
+}
+
+.zt-dialog-panel .flex.items-start.justify-between > div:first-child p,
+.zt-dialog-panel .flex.items-start.justify-between .min-w-0 p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.zt-dialog-panel button.flex-1,
+.zt-dialog-panel button[class*='flex-'] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zt-dialog-panel .min-w-0.flex-1 p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}

@@ -8,7 +8,7 @@
         @click.self="onBackdrop"
       >
         <Transition name="cd-sheet" appear>
-          <div v-if="modelValue" @click.stop>
+          <div v-if="modelValue" class="zt-dialog-shell" @click.stop>
             <slot />
           </div>
         </Transition>

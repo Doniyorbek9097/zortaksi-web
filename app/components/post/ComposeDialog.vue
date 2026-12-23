@@ -1,7 +1,7 @@
 <template>
   <BaseOverlayDialog v-model="open" history-key="ztCompose" @close="close">
     <div
-      class="w-full md:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 max-h-[90vh] overflow-y-auto"
+      class="zt-dialog-panel w-full max-w-full min-w-0 bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 max-h-[90vh] overflow-y-auto"
     >
             <div class="flex items-start justify-between gap-3">
               <div>

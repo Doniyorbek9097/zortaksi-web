@@ -1,7 +1,7 @@
 <template>
   <BaseOverlayDialog v-model="open" history-key="ztAdminListFilter" @close="close">
     <div
-      class="w-full md:max-w-sm max-h-[min(88vh,640px)] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl"
+      class="zt-dialog-panel w-full max-w-full min-w-0 max-h-[min(88vh,640px)] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl"
     >
             <div class="shrink-0 flex items-start justify-between gap-3 p-5 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>

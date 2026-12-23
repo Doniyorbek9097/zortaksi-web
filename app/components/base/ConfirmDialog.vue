@@ -5,12 +5,15 @@
     @close="onCancel"
   >
     <div
-      class="w-full md:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 md:p-6"
+      class="zt-dialog-panel w-full max-w-full min-w-0 bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 md:p-6"
     >
-      <div class="flex items-start justify-between gap-3">
-        <div>
+      <div class="flex items-start justify-between gap-3 min-w-0">
+        <div class="min-w-0 flex-1">
           <h3 class="text-lg font-black text-slate-900 dark:text-white">{{ title }}</h3>
-          <p v-if="description" class="mt-0.5 text-[12px] font-medium text-slate-400 dark:text-slate-500">
+          <p
+            v-if="description"
+            class="zt-dialog-ellipsis mt-0.5 text-[12px] font-medium text-slate-400 dark:text-slate-500"
+          >
             {{ description }}
           </p>
         </div>
@@ -26,7 +29,7 @@
 
       <p
         v-if="message"
-        class="mt-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"
+        class="zt-dialog-message mt-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line"
       >
         {{ message }}
       </p>

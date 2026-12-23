@@ -1,7 +1,7 @@
 <template>
   <BaseOverlayDialog v-model="open" history-key="ztAdminTariffForm" @close="close">
     <div
-      class="w-full md:max-w-md max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 md:p-6"
+      class="zt-dialog-panel w-full max-w-full min-w-0 max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 md:p-6"
     >
       <div class="flex items-start justify-between gap-3 mb-4">
         <div>

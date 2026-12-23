@@ -3,16 +3,15 @@
     <Transition name="fp-fade">
       <div
         v-if="open"
-        class="fixed inset-0 flex items-end justify-center md:items-center bg-black/40 dark:bg-black/70 backdrop-blur-sm p-0 md:p-4"
+        class="fixed inset-0 flex items-end justify-center md:items-center bg-black/40 dark:bg-black/70 backdrop-blur-sm p-0"
         :class="mandatory ? 'z-[10000]' : 'z-[9998]'"
         @click.self="onBackdropClick"
       >
         <Transition name="fp-sheet" appear>
-          <div
-            v-if="open"
-            class="w-full md:max-w-md max-h-[min(85vh,720px)] flex flex-col rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
-            @click.stop
-          >
+          <div v-if="open" class="zt-dialog-shell w-full max-w-[100vw] min-w-0" @click.stop>
+            <div
+              class="zt-dialog-panel w-full max-w-full min-w-0 max-h-[min(85vh,720px)] flex flex-col rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
+            >
             <div class="shrink-0 p-4 pb-2.5 border-b border-slate-100 dark:border-slate-800">
               <div class="flex items-center gap-2 px-0.5">
                 <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 inline-flex items-center justify-center shrink-0">
@@ -131,6 +130,7 @@
                 <font-awesome-icon icon="fa-solid fa-floppy-disk" />
                 {{ mandatory ? 'Davom etish' : 'Saqlash' }}
               </button>
+            </div>
             </div>
           </div>
         </Transition>

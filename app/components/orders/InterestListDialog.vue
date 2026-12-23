@@ -6,14 +6,14 @@
     @close="close"
   >
     <div
-      class="w-full md:max-w-sm max-h-[70vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+      class="zt-dialog-panel w-full max-w-full min-w-0 max-h-[70vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
       data-no-swipe
       @pointerdown.stop
     >
             <div class="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div class="min-w-0">
                 <h3 class="text-lg font-black text-slate-900 dark:text-white">Mijozga bog'lanishdi</h3>
-                <p class="mt-0.5 text-[12px] font-medium text-slate-400 dark:text-slate-500">
+                <p class="zt-dialog-ellipsis mt-0.5 text-[12px] font-medium text-slate-400 dark:text-slate-500">
                   {{ count }} kishi · kartaga bosib yozish · ko'z — suhbatni ko'rish
                 </p>
               </div>

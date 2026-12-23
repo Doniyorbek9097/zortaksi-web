@@ -4,7 +4,7 @@
       <div v-if="isOpen" class="fixed inset-0 z-50 flex items-end md:items-center md:justify-center backdrop-blur-[2px]"
         @click="requestClose">
         <div ref="sheet"
-          class="w-full frame-color max-w-xl overflow-hidden text-gray-800 dark:text-gray-100 rounded-t-2xl md:rounded-2xl shadow-2xl border border-gray-200/40 dark:border-gray-700/40 transform-gpu transition-all duration-300 relative"
+          class="zt-dialog-panel zt-dialog-shell w-full max-w-full min-w-0 frame-color overflow-hidden text-gray-800 dark:text-gray-100 rounded-t-2xl md:rounded-2xl shadow-2xl border border-gray-200/40 dark:border-gray-700/40 transform-gpu transition-all duration-300 relative"
           :class="[
             isDesktop
               ? (isOpen ? 'scale-100 opacity-100' : 'scale-90 opacity-0')
