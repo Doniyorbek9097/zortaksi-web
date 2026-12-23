@@ -38,6 +38,12 @@
           {{ phone }}
         </p>
         <p
+          v-if="userId"
+          class="text-[11px] font-mono font-semibold text-slate-400 dark:text-slate-500 truncate"
+        >
+          ID {{ userId }}
+        </p>
+        <p
           v-if="registeredAt"
           class="text-[10px] font-semibold text-slate-400 dark:text-slate-500"
         >

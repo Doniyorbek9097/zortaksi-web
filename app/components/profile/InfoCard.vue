@@ -3,11 +3,23 @@
     <!-- Identity -->
     <div class="flex items-start gap-3">
       <ProfileAvatar :name="name" :src="avatar" :user-id="userId" size="lg" />
-      <div class="min-w-0">
+      <div class="min-w-0 flex-1">
         <p class="text-[10px] font-black uppercase tracking-wider text-emerald-500">
           {{ showBilling ? 'Faol hisob' : 'Profil' }}
         </p>
+        <p
+          v-if="accountLabel"
+          class="mt-0.5 text-[10px] font-black uppercase tracking-wide text-indigo-500 dark:text-indigo-400 truncate"
+        >
+          {{ accountLabel }}
+        </p>
         <h2 class="text-lg font-black text-slate-900 dark:text-white truncate">{{ name }}</h2>
+        <p
+          v-if="userId"
+          class="text-[11px] font-mono font-semibold text-slate-400 dark:text-slate-500"
+        >
+          ID {{ userId }}
+        </p>
         <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">{{ phone }}</p>
         <span
           v-if="showBilling"
@@ -19,6 +31,14 @@
           {{ active ? 'Faol' : 'Faol emas' }}
         </span>
       </div>
+      <button
+        type="button"
+        class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-500/10 transition-colors"
+        aria-label="Hisob nomini tahrirlash"
+        @click="$emit('edit-display')"
+      >
+        <font-awesome-icon icon="fa-solid fa-pen" class="text-[13px]" />
+      </button>
     </div>
 
     <template v-if="showBilling">
@@ -83,6 +103,7 @@
 <script setup lang="ts">
 interface Props {
   name?: string
+  accountLabel?: string
   phone?: string
   avatar?: string
   userId?: string
@@ -102,7 +123,7 @@ const props = withDefaults(defineProps<Props>(), {
   showBilling: true,
 })
 
-defineEmits<{ topup: []; buy: [] }>()
+defineEmits<{ topup: []; buy: []; 'edit-display': [] }>()
 
 const formattedBalance = computed(() => props.balance.toLocaleString('ru-RU'))
 </script>

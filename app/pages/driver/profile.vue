@@ -6,6 +6,7 @@
     <ProfileInfoCard
       v-if="isLoggedIn"
       :name="user.name"
+      :account-label="user.accountLabel"
       :phone="user.phone"
       :avatar="user.avatar"
       :user-id="user.userId"
@@ -15,6 +16,7 @@
       :show-billing="!isPanel"
       @topup="onTopup"
       @buy="onBuyTariff"
+      @edit-display="openEditActiveAccount"
     />
 
     <div
@@ -44,6 +46,7 @@
         :disabled="accountStore.switching"
         @select="onSelectAccount"
         @delete="requestDeleteAccount"
+        @edit="openEditAccount"
       />
       <p
         v-if="switchError && accountStore.accounts.length"
@@ -184,6 +187,11 @@
       @success="onAccountMigrated"
     />
 
+    <ProfileAccountEditDialog
+      v-model="showAccountEdit"
+      :account="accountEditTarget"
+    />
+
     <BaseConfirmDialog
       v-model="showAccountExitConfirm"
       title="Hisobdan chiqish"
@@ -205,6 +213,7 @@ import { useAccountStore } from '~/stores/account.store'
 import { isAdminUser, isPanelUser } from '~/utils/userRole'
 import { isDriverAppAuthenticated, navigateToServiceAuth } from '~/utils/authSession'
 import { usePanelShellLayout } from '~/composables/layout/usePanelShellLayout'
+import { accountDisplayLabel, accountDisplayTitle } from '~/utils/accountDisplay'
 
 definePageMeta({
   layout: 'driver',
@@ -226,15 +235,27 @@ const isAdmin = computed(() => isAdminUser(authStore.user))
 const isPanel = computed(() => isPanelUser(authStore.user))
 
 // --- Current user (profile info) ---
-const user = computed(() => ({
-  name: authStore.user?.firstName || 'Foydalanuvchi',
-  phone: authStore.user?.phoneNumber || '',
-  avatar: authStore.user?.avatar,
-  userId: authStore.user?.userId,
-  active: authStore.tariffActive,
-  balance: authStore.user?.balance ?? 0,
-  tariffName: authStore.user?.tariff?.name || 'Kunlik sinov',
-}))
+const localActiveAccount = computed(() => {
+  const uid = authStore.user?.userId
+  if (uid == null) return null
+  return accountStore.accounts.find((a) => String(a.userId) === String(uid)) || null
+})
+
+const user = computed(() => {
+  const local = localActiveAccount.value
+  const apiUser = authStore.user
+  const fallbackName = apiUser?.firstName || 'Foydalanuvchi'
+  return {
+    name: local ? accountDisplayTitle(local) : fallbackName,
+    accountLabel: local ? accountDisplayLabel(local) : '',
+    phone: apiUser?.phoneNumber || '',
+    avatar: apiUser?.avatar,
+    userId: apiUser?.userId,
+    active: authStore.tariffActive,
+    balance: apiUser?.balance ?? 0,
+    tariffName: apiUser?.tariff?.name || 'Kunlik sinov',
+  }
+})
 
 const showMigrateAccount = ref(false)
 
@@ -244,9 +265,20 @@ const onAccountMigrated = async () => {
 }
 
 // --- Accountlar (localStorage) ---
-const accName = (acc: ILocalAccount) => {
-  const full = [acc.firstName, acc.lastName].filter(Boolean).join(' ').trim()
-  return full || acc.username || `+${acc.phoneNumber}`
+const accName = (acc: ILocalAccount) => accountDisplayTitle(acc)
+
+const showAccountEdit = ref(false)
+const accountEditTarget = ref<ILocalAccount | null>(null)
+
+const openEditAccount = (acc: ILocalAccount) => {
+  accountEditTarget.value = acc
+  showAccountEdit.value = true
+}
+
+const openEditActiveAccount = () => {
+  const local = localActiveAccount.value
+  if (!local) return
+  openEditAccount(local)
 }
 
 const showAccountExitConfirm = ref(false)

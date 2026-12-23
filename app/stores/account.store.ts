@@ -46,6 +46,29 @@ export const useAccountStore = defineStore('account', () => {
     } catch { /* */ }
   }
 
+  const updateAccountMeta = (
+    userId: string,
+    patch: { customName?: string; label?: string },
+  ) => {
+    if (!import.meta.client) return
+    load()
+    const uid = String(userId)
+    const idx = accounts.value.findIndex((a) => String(a.userId) === uid)
+    if (idx < 0) return
+    const row = accounts.value[idx]
+    const next = { ...row }
+    if (patch.customName !== undefined) {
+      const t = String(patch.customName).trim()
+      next.customName = t || undefined
+    }
+    if (patch.label !== undefined) {
+      const t = String(patch.label).trim()
+      next.label = t || undefined
+    }
+    accounts.value[idx] = next
+    persist()
+  }
+
   const moveAccount = (fromIndex: number, toIndex: number) => {
     if (!import.meta.client) return
     if (fromIndex === toIndex) return
@@ -113,6 +136,8 @@ export const useAccountStore = defineStore('account', () => {
       username: user.username ?? existing?.username,
       phoneNumber: user.phoneNumber ?? existing?.phoneNumber,
       avatar: user.avatar ?? existing?.avatar,
+      customName: existing?.customName,
+      label: existing?.label,
       // API role ustun — eski local admin role qolib ketmasin
       role: user.role != null ? normalizeUserRole(user.role) : (existing?.role || 'driver'),
     })
@@ -276,6 +301,8 @@ export const useAccountStore = defineStore('account', () => {
       username: user.username,
       phoneNumber: user.phoneNumber,
       avatar: user.avatar,
+      customName: existing?.customName,
+      label: existing?.label,
       role: user.role != null ? normalizeUserRole(user.role) : 'driver',
     })
     applyToken(authToken, userId)
@@ -490,6 +517,7 @@ export const useAccountStore = defineStore('account', () => {
     switchAccount,
     removeAccount,
     moveAccount,
+    updateAccountMeta,
     logoutActiveAccount,
     completeMigration,
   }

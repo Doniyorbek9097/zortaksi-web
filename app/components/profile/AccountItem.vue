@@ -42,7 +42,16 @@
         <ProfileAvatar :name="name" :src="avatar" :user-id="userId" size="sm" />
 
         <div class="flex-1 min-w-0">
+          <p
+            v-if="label"
+            class="text-[10px] font-black uppercase tracking-wide text-indigo-500 dark:text-indigo-400 truncate"
+          >
+            {{ label }}
+          </p>
           <p class="text-sm font-black text-slate-900 dark:text-white truncate">{{ name }}</p>
+          <p class="text-[11px] font-mono font-medium text-slate-400 dark:text-slate-500 truncate">
+            ID {{ userId || '—' }}
+          </p>
           <p class="text-[12px] font-medium text-slate-400 dark:text-slate-500 truncate">{{ phone }}</p>
         </div>
 
@@ -54,6 +63,15 @@
           Faol
         </span>
       </button>
+      <button
+        type="button"
+        class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-500/10 transition-colors"
+        aria-label="Hisobni tahrirlash"
+        :disabled="disabled"
+        @click.stop="emit('edit')"
+      >
+        <font-awesome-icon icon="fa-solid fa-pen" class="text-[13px]" />
+      </button>
     </div>
   </div>
 </template>
@@ -62,6 +80,7 @@
 interface Props {
   name: string
   phone: string
+  label?: string
   avatar?: string
   userId?: string
   active?: boolean
@@ -74,7 +93,12 @@ const props = withDefaults(defineProps<Props>(), {
   reorderable: false,
 })
 
-const emit = defineEmits<{ select: []; delete: []; 'reorder-start': [event: PointerEvent] }>()
+const emit = defineEmits<{
+  select: []
+  delete: []
+  edit: []
+  'reorder-start': [event: PointerEvent]
+}>()
 
 const {
   translateX,

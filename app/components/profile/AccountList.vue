@@ -13,7 +13,8 @@
     >
       <ProfileAccountItem
         reorderable
-        :name="accName(acc)"
+        :name="accountDisplayTitle(acc)"
+        :label="accountDisplayLabel(acc) || undefined"
         :phone="`+${acc.phoneNumber}`"
         :avatar="acc.avatar"
         :user-id="acc.userId"
@@ -21,6 +22,7 @@
         :disabled="disabled || reordering"
         @select="emit('select', acc)"
         @delete="emit('delete', acc)"
+        @edit="emit('edit', acc)"
         @reorder-start="startDrag(index, $event)"
       />
     </div>
@@ -52,6 +54,7 @@ defineProps<{
 const emit = defineEmits<{
   select: [acc: ILocalAccount]
   delete: [acc: ILocalAccount]
+  edit: [acc: ILocalAccount]
 }>()
 
 const accountStore = useAccountStore()
@@ -66,13 +69,6 @@ const displayedAccounts = computed(() => {
   if (expanded.value || all.length <= VISIBLE_ACCOUNTS) return all
   return all.slice(0, VISIBLE_ACCOUNTS)
 })
-
-const accName = (acc: ILocalAccount) => {
-  const n = [acc.firstName, acc.lastName].filter(Boolean).join(' ').trim()
-  if (n) return n
-  if (acc.username) return `@${acc.username}`
-  return acc.phoneNumber ? `+${acc.phoneNumber}` : 'Hisob'
-}
 
 const { listRef, dragIndex, reordering, startDrag } = useAccountListReorder(
   (from, to) => accountStore.moveAccount(from, to),
